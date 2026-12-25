@@ -7,11 +7,12 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [x] Add a minimal Godot project scaffold.
 - [x] Document the DataModel-first architecture.
 - [ ] Verify the project opens and runs on macOS.
-- [ ] Evaluate existing Luau runtime projects and choose an integration.
+- [x] Evaluate existing Luau runtime projects and choose an integration (see [Luau integration decision](LUAU_INTEGRATION.md)).
 
 ## Phase 1 — Luau proof of concept
-- [ ] Embed Luau in Godot on macOS.
-- [ ] Run a simple Luau script.
+- [ ] Set up the official Luau and godot-cpp source dependencies.
+- [ ] Build a minimal GDExtension on macOS Apple Silicon without a custom Godot fork.
+- [ ] Run a simple Luau script inside Godot.
 - [ ] Report syntax/runtime errors to the Godot debugger.
 - [ ] Define safe script execution and lifecycle rules.
 - [ ] Add automated smoke tests.

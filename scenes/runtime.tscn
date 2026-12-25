@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="RobloxGodotRuntime" type="Node3D"]
+
+[node name="DataModel" type="Node" parent="."]
+
+[node name="Services" type="Node" parent="."]
+
+[node name="World" type="Node3D" parent="."]

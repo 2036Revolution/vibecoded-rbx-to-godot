@@ -9,7 +9,7 @@ This project aims to run Roblox-style instances and Luau scripts inside Godot wh
 ## Project direction
 
 - Preserve Roblox instance class names, properties, hierarchy, attributes, and references.
-- Execute Luau scripts through an embedded Luau runtime.
+- Execute original Luau scripts through an embedded Luau runtime; do not translate them into GDScript.
 - Provide Roblox-like APIs and services incrementally.
 - Use Godot as the rendering, physics, audio, and platform backend through adapters.
 - Load supported Roblox models from RBXM / RBXMX files and publicly accessible asset IDs.
@@ -23,6 +23,50 @@ This project aims to run Roblox-style instances and Luau scripts inside Godot wh
 - Claiming complete Roblox engine compatibility.
 - Bypassing Roblox permissions, private-asset restrictions, or authentication.
 - Bundling proprietary Roblox assets without permission.
+
+## Current status
+
+The initial DataModel scaffold is committed. A first native GDExtension implementation has now been added under `native/`. It embeds the official Luau compiler and VM, exposes a `LuauRuntime` class to Godot, captures `print()`, and returns syntax/runtime errors. The native code is **not yet built or tested**; do not treat it as a working runtime until the macOS build and smoke test pass.
+
+This is only a VM proof of concept. It does not yet expose Roblox globals such as `game`, `workspace`, or `script`, nor Roblox services, Instance bindings, task scheduling, or asset loading.
+
+## Build the native extension on macOS
+
+Requirements:
+- macOS (Apple Silicon is the first target).
+- Godot 4.3 or newer.
+- Xcode Command Line Tools.
+- CMake 3.21 or newer.
+- Python 3 and Git.
+
+Install CMake if needed:
+
+```sh
+brew install cmake
+```
+
+Install Xcode Command Line Tools if needed:
+
+```sh
+xcode-select --install
+```
+
+From the repository root:
+
+```sh
+chmod +x scripts/build_luau_extension.sh
+./scripts/build_luau_extension.sh
+```
+
+The first build downloads the official `godot-cpp` and `luau` sources and may take several minutes. The resulting library is written to `native/bin/libroblox_luau.dylib`.
+
+Then run the smoke test:
+
+```sh
+godot --headless --path . --script res://tests/luau_extension_smoke_test.gd
+```
+
+See [the detailed native build guide](docs/LUAU_NATIVE_BUILD.md).
 
 ## Planned compatibility layers
 
@@ -41,34 +85,21 @@ The target is to support publicly accessible Roblox assets without requiring the
 
 - First development and testing target: **macOS**.
 - Future targets: Windows and Linux, subject to the selected Luau integration and Godot backend.
-- Target Godot 4.x; the precise minimum version will be established after the runtime dependencies are selected and tested.
+- Initial GDExtension API baseline: Godot 4.3; this will be validated against the user's installed Godot version.
 
 ## Existing projects and attribution
 
-This project will study and, where license-compatible, build on prior work rather than reimplement everything.
+This project studies prior work rather than copying another complete engine:
+- [Kubaria](https://github.com/ermak-dev/kubaria) — broad Roblox-compatible engine architecture.
+- [GodotLuau](https://github.com/Pimpoli/GodotLuau) — useful reference for Luau integration and Roblox-style APIs.
+- [rblx-godot](https://github.com/rblx-godot/rblx-godot) — Rust GDExtension and Luau scheduler reference.
+- [rbxm-parser-ts](https://github.com/fiveman1/rbxm-parser-ts) and [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) — parser research references.
 
-Potential references to evaluate:
-- [Kubaria](https://github.com/ermak-dev/kubaria) — a broad Roblox-compatible engine built on a custom Godot fork. Its current development workflow is Linux-focused and uses a substantial toolchain.
-- [GodotLuau](https://github.com/Pimpoli/GodotLuau) — a C++ GDExtension embedding Luau and implementing a broad Roblox-like API. Its README says macOS requires a source build; prebuilt binaries are listed for Windows and Linux.
-- [rblx-godot](https://github.com/rblx-godot/rblx-godot) — a Rust GDExtension with a Luau VM and task scheduler; its README marks many Roblox APIs and engine features as unfinished.
-- [rbxm-parser-ts](https://github.com/fiveman1/rbxm-parser-ts) — a TypeScript binary RBXM parser with a public/free Creator Hub asset-ID loading method. Its README says RBXMX/XML is not supported.
-- [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) — a Rust binary Roblox model reader; its README lists XML support as unfinished.
+**Selected foundations:** the official [Luau VM](https://github.com/luau-lang/luau) (MIT) and official [godot-cpp GDExtension bindings](https://github.com/godotengine/godot-cpp) (MIT). The project builds its own small extension around them. See [the integration decision](docs/LUAU_INTEGRATION.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-**Selected foundations:** the official [Luau VM](https://github.com/luau-lang/luau) (MIT) and official [godot-cpp GDExtension bindings](https://github.com/godotengine/godot-cpp) (MIT). The plan is to build a small project-owned native extension around them, keeping this repository's DataModel as the source of truth. This avoids adopting another complete engine/runtime. The integration is selected architecturally but is **not implemented or tested yet**. See [the decision record](docs/LUAU_INTEGRATION.md) and THIRD_PARTY_NOTICES.md.
+## Security status
 
-## Current status
-
-The initial Godot project scaffold and first DataModel skeleton are committed. The Instance model currently supports basic hierarchy, parent-cycle prevention, lookup, attributes, generic properties, and a small provisional IsA class map. A smoke test has been added but has **not yet been run in Godot**.
-
-No Luau runtime, RBXM parser, Roblox API implementation, asset downloader, or classic material library is claimed to be working yet.
-
-To run the current DataModel smoke test from the repository root with Godot installed:
-
-```sh
-godot --headless --path . --script res://tests/datamodel_smoke_test.gd
-```
-
-See the roadmap and architecture notes in docs/.
+The current VM proof of concept does not expose Godot or network APIs, but it does not yet enforce instruction/time or memory quotas. Run only trusted scripts. A production script runtime must add resource limits and explicit capability controls before executing untrusted content.
 
 ## Contributing
 

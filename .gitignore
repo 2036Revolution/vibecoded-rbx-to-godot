@@ -1,0 +1,24 @@
+# Godot generated/editor data
+.godot/
+.import/
+
+# OS/editor files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+.vscode/
+.idea/
+
+# Build outputs
+build/
+dist/
+bin/
+obj/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key

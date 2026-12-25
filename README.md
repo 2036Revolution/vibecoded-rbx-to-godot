@@ -48,11 +48,11 @@ The target is to support publicly accessible Roblox assets without requiring the
 This project will study and, where license-compatible, build on prior work rather than reimplement everything.
 
 Potential references to evaluate:
-- [Kubaria](https://github.com/ermak-dev/kubaria) — Roblox-compatible engine built on Godot.
-- [GodotLuau](https://github.com/WeAreStudio/GodotLuau) — Luau integration and Roblox-like API work.
-- [rblx-godot](https://github.com/rojo-rbx/rblx-godot) — Roblox-oriented Godot/Rust runtime work.
-- [rbxm-parser-ts](https://github.com/fiveman1/rbxm-parser-ts) — RBXM parsing and asset-ID loading research.
-- [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) — Rust Roblox model format parsing.
+- [Kubaria](https://github.com/ermak-dev/kubaria) — a broad Roblox-compatible engine built on a custom Godot fork. Its current development workflow is Linux-focused and uses a substantial toolchain.
+- [GodotLuau](https://github.com/Pimpoli/GodotLuau) — a C++ GDExtension embedding Luau and implementing a broad Roblox-like API. Its README says macOS requires a source build; prebuilt binaries are listed for Windows and Linux.
+- [rblx-godot](https://github.com/rblx-godot/rblx-godot) — a Rust GDExtension with a Luau VM and task scheduler; its README marks many Roblox APIs and engine features as unfinished.
+- [rbxm-parser-ts](https://github.com/fiveman1/rbxm-parser-ts) — a TypeScript binary RBXM parser with a public/free Creator Hub asset-ID loading method. Its README says RBXMX/XML is not supported.
+- [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) — a Rust binary Roblox model reader; its README lists XML support as unfinished.
 
 These are research references, not yet declared dependencies. Before incorporating code, the project must verify the current repository, exact license, attribution requirements, compatibility, and maintenance status. See THIRD_PARTY_NOTICES.md.
 

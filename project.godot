@@ -1,0 +1,15 @@
+; Engine configuration file.
+; Initial scaffold for the vibe-coded Roblox Luau compatibility runtime.
+
+config_version=5
+
+[application]
+
+config/name="VibeCoded RBX to Godot"
+config/description="Experimental Roblox compatibility runtime for Godot, powered by Luau."
+run/main_scene="res://scenes/runtime.tscn"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

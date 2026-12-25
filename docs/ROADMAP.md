@@ -10,21 +10,23 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [x] Evaluate existing Luau runtime projects and choose an integration (see [Luau integration decision](LUAU_INTEGRATION.md)).
 
 ## Phase 1 — Luau proof of concept
-- [ ] Set up the official Luau and godot-cpp source dependencies.
-- [ ] Build a minimal GDExtension on macOS Apple Silicon without a custom Godot fork.
-- [ ] Run a simple Luau script inside Godot.
-- [ ] Report syntax/runtime errors to the Godot debugger.
-- [ ] Define safe script execution and lifecycle rules.
-- [ ] Add automated smoke tests.
+- [x] Add native GDExtension source for an embedded Luau VM.
+- [x] Add a macOS build script and CMake dependency setup.
+- [x] Add a smoke test for execution, print capture, syntax errors, and runtime errors.
+- [ ] Build the native extension on macOS Apple Silicon.
+- [ ] Run the Luau smoke test in Godot and fix any build/runtime issues.
+- [ ] Define script lifecycle, scheduling, memory limits, and instruction/time budgets.
+- [ ] Add a safe yielding/resume scheduler.
 
 ## Phase 2 — Roblox DataModel
 - [x] Add an initial engine-independent Instance/DataModel skeleton.
 - [x] Add a smoke test for hierarchy, lookup, properties, attributes, and basic services.
-- [ ] Run the smoke test in Godot and fix any engine/parser errors.
+- [ ] Run the DataModel smoke test in Godot and fix any engine/parser errors.
 - [ ] Expand class inheritance and Roblox-compatible property behavior.
 - [ ] Implement core Instance lookup and traversal methods to Roblox behavior.
 - [ ] Implement Roblox-compatible signals and connections.
 - [ ] Add tests for parent changes, destruction, and references.
+- [ ] Bridge Luau values and RobloxInstance/DataModel objects.
 
 ## Phase 3 — RBXM/RBXMX model loading
 - [ ] Evaluate and integrate a licensed parser.

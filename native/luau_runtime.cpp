@@ -95,12 +95,14 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
     }
 
     open_safe_libraries(state);
-    luaL_sandbox(state);
 
     std::string captured_output;
     active_output = &captured_output;
     lua_pushcfunction(state, capture_print, "print");
     lua_setglobal(state, "print");
+
+    // Freeze the builtin environment only after installing the host print hook.
+    luaL_sandbox(state);
 
     size_t bytecode_size = 0;
     char *bytecode = luau_compile(

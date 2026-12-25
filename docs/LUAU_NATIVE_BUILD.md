@@ -8,12 +8,13 @@ This is the first native execution proof of concept. It embeds the official Luau
 - Godot 4.3 or newer.
 - Xcode Command Line Tools.
 - CMake 3.21 or newer.
+- Python 3.
 - Git.
 
 Install CMake if needed:
 
 ```sh
-brew install cmake
+brew install cmake python
 ```
 
 Install command-line developer tools if needed:

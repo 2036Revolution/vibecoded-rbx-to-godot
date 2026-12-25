@@ -1,0 +1,66 @@
+name: macOS Luau extension
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # Hosted macOS runner; all compilation happens on GitHub, not the user's Mac.
+    runs-on: macos-14
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show runner architecture
+        run: |
+          sw_vers
+          uname -m
+          cmake --version
+          python3 --version
+
+      - name: Configure native extension
+        run: |
+          cmake -S . -B build/native \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DGODOTCPP_API_VERSION=4.3 \
+            -DGODOTCPP_TARGET=template_debug
+
+      - name: Build Luau GDExtension
+        run: cmake --build build/native --target roblox_luau --parallel 2
+
+      - name: Verify extension library
+        run: |
+          test -f native/bin/libroblox_luau.dylib
+          file native/bin/libroblox_luau.dylib
+          lipo -info native/bin/libroblox_luau.dylib
+
+      - name: Download Godot 4.3
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip \
+            -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_APP="$(find /tmp/godot -maxdepth 2 -name 'Godot.app' -print -quit)"
+          test -n "$GODOT_APP"
+          echo "GODOT_BIN=$GODOT_APP/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Run Luau extension smoke test
+        run: "$GODOT_BIN" --headless --path . --script res://tests/luau_extension_smoke_test.gd
+
+      - name: Upload compiled macOS ARM64 extension
+        if: always() && hashFiles('native/bin/libroblox_luau.dylib') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-luau-macos-arm64
+          path: native/bin/libroblox_luau.dylib
+          if-no-files-found: error
+          retention-days: 14

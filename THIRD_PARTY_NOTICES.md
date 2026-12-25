@@ -12,6 +12,9 @@ Before importing any code, verify the exact upstream revision and license, prese
 | [rbxm-parser-ts](https://github.com/fiveman1/rbxm-parser-ts) | Binary RBXM parsing and public/free Creator Hub asset-ID loading | MIT (upstream LICENSE) | TypeScript library, not a native Godot parser. Upstream README says it supports RBXM only, not RBXMX/XML. |
 | [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) | Rust binary Roblox model reader | MIT OR Apache-2.0 (upstream README) | Potential Rust parser reference. Upstream README lists XML support as unfinished. |
 
+| [Luau](https://github.com/luau-lang/luau) | Embedded Luau compiler and VM | MIT | Selected source dependency; not yet vendored or built into this project. Preserve upstream license and notices when integrating. |
+| [godot-cpp](https://github.com/godotengine/godot-cpp) | Official Godot GDExtension C++ bindings | MIT | Selected native binding dependency; not yet vendored or built into this project. |
+
 ## Attribution policy
 
 - Do not copy source code until its exact license and dependencies have been checked.

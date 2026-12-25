@@ -17,9 +17,11 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [ ] Add automated smoke tests.
 
 ## Phase 2 — Roblox DataModel
-- [ ] Implement an engine-independent Instance representation.
-- [ ] Preserve class name, name, parent, children, and properties.
-- [ ] Implement core Instance lookup and traversal methods.
+- [x] Add an initial engine-independent Instance/DataModel skeleton.
+- [x] Add a smoke test for hierarchy, lookup, properties, attributes, and basic services.
+- [ ] Run the smoke test in Godot and fix any engine/parser errors.
+- [ ] Expand class inheritance and Roblox-compatible property behavior.
+- [ ] Implement core Instance lookup and traversal methods to Roblox behavior.
 - [ ] Implement Roblox-compatible signals and connections.
 - [ ] Add tests for parent changes, destruction, and references.
 

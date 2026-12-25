@@ -14,6 +14,11 @@ if ! command -v git >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Python 3 is required by godot-cpp's binding generator. Install it with: brew install python"
+  exit 1
+fi
+
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "This first build script targets macOS. Windows/Linux support will be added later."
   exit 1

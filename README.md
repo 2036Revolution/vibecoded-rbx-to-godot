@@ -58,7 +58,15 @@ These are research references, not yet declared dependencies. Before incorporati
 
 ## Current status
 
-The repository is at its initial scaffold stage. No Luau runtime, RBXM parser, Roblox API implementation, asset downloader, or classic material library is claimed to be working yet.
+The initial Godot project scaffold and first DataModel skeleton are committed. The Instance model currently supports basic hierarchy, parent-cycle prevention, lookup, attributes, generic properties, and a small provisional IsA class map. A smoke test has been added but has **not yet been run in Godot**.
+
+No Luau runtime, RBXM parser, Roblox API implementation, asset downloader, or classic material library is claimed to be working yet.
+
+To run the current DataModel smoke test from the repository root with Godot installed:
+
+```sh
+godot --headless --path . --script res://tests/datamodel_smoke_test.gd
+```
 
 See the roadmap and architecture notes in docs/.
 

@@ -1,0 +1,59 @@
+# Roadmap
+
+The roadmap is intentionally incremental. A feature is not complete until it has a reproducible test.
+
+## Phase 0 — Repository foundation
+- [x] Establish project direction and non-goals.
+- [x] Add a minimal Godot project scaffold.
+- [x] Document the DataModel-first architecture.
+- [ ] Verify the project opens and runs on macOS.
+- [ ] Evaluate existing Luau runtime projects and choose an integration.
+
+## Phase 1 — Luau proof of concept
+- [ ] Embed Luau in Godot on macOS.
+- [ ] Run a simple Luau script.
+- [ ] Report syntax/runtime errors to the Godot debugger.
+- [ ] Define safe script execution and lifecycle rules.
+- [ ] Add automated smoke tests.
+
+## Phase 2 — Roblox DataModel
+- [ ] Implement an engine-independent Instance representation.
+- [ ] Preserve class name, name, parent, children, and properties.
+- [ ] Implement core Instance lookup and traversal methods.
+- [ ] Implement Roblox-compatible signals and connections.
+- [ ] Add tests for parent changes, destruction, and references.
+
+## Phase 3 — RBXM/RBXMX model loading
+- [ ] Evaluate and integrate a licensed parser.
+- [ ] Load local RBXM and RBXMX files.
+- [ ] Preserve unknown classes and properties where possible.
+- [ ] Add fixture-based parser tests.
+- [ ] Add public asset-ID retrieval where permitted, without personal API keys.
+- [ ] Add dependency resolution, cache controls, and download limits.
+
+## Phase 4 — Roblox APIs and backend
+- [ ] Implement core datatypes and enums.
+- [ ] Implement selected services and events.
+- [ ] Add Part and basic geometry behavior through Godot adapters.
+- [ ] Add MeshPart and SpecialMesh support.
+- [ ] Add decals, textures, and surface appearance support.
+- [ ] Add physics and constraints incrementally.
+
+## Phase 5 — Classic Roblox appearance
+- [ ] Document pre-2022 material behavior.
+- [ ] Implement classic material mapping and texture behavior.
+- [ ] Validate tiling, scale, color tinting, and surface response.
+- [ ] Add visual regression fixtures.
+- [ ] Keep proprietary source assets out of the repository unless redistribution is authorized.
+
+## Phase 6 — Broader compatibility
+- [ ] GUI and input APIs.
+- [ ] Animation and audio.
+- [ ] Additional Roblox services.
+- [ ] Performance profiling for large models.
+- [ ] Windows and Linux builds.
+
+## Out of scope initially
+- Full-place RBXL / RBXLX loading.
+- Automatic Luau-to-GDScript translation.
+- Complete Roblox engine parity.

@@ -79,3 +79,13 @@ Before adding a third-party runtime or parser:
 3. Build and run a minimal proof of concept.
 4. Record required attribution and modifications.
 5. Add tests and pin a known-good version or commit.
+
+## Findings from the first dependency review
+
+- **GodotLuau** is a substantial C++ GDExtension and a useful API reference. Its upstream README lists Godot 4.3+, prebuilt Windows/Linux binaries, and source compilation for macOS. We must test an Apple Silicon build before choosing it as our base.
+- **rblx-godot** is a smaller Rust GDExtension that already includes a Luau VM and scheduler, but its README explicitly marks many Roblox-facing features as TODO. It is a candidate for a minimal VM proof of concept, not a ready-made Roblox runtime.
+- **Kubaria** demonstrates a broad clean-room Roblox API implementation, but its current documented workflow is Linux-oriented and builds a custom Godot fork. It is best treated as an architectural reference for this macOS-first project.
+- **rbxm-parser-ts** can read binary RBXM and documents asset-ID loading for models distributed freely on Creator Hub, but it is TypeScript and does not support RBXMX/XML according to its README.
+- **rbxm-rs** is a Rust binary model reader. Its README lists XML support as unfinished and its license is dual MIT/Apache-2.0.
+
+These constraints mean we should not select or vendor a dependency solely because it looks promising on GitHub. The first technical experiment should establish which Luau binding can build and execute on the user's Apple Silicon Mac.

@@ -54,7 +54,7 @@ Potential references to evaluate:
 - [rbxm-parser-ts](https://github.com/fiveman1/rbxm-parser-ts) — a TypeScript binary RBXM parser with a public/free Creator Hub asset-ID loading method. Its README says RBXMX/XML is not supported.
 - [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) — a Rust binary Roblox model reader; its README lists XML support as unfinished.
 
-These are research references, not yet declared dependencies. Before incorporating code, the project must verify the current repository, exact license, attribution requirements, compatibility, and maintenance status. See THIRD_PARTY_NOTICES.md.
+**Selected foundations:** the official [Luau VM](https://github.com/luau-lang/luau) (MIT) and official [godot-cpp GDExtension bindings](https://github.com/godotengine/godot-cpp) (MIT). The plan is to build a small project-owned native extension around them, keeping this repository's DataModel as the source of truth. This avoids adopting another complete engine/runtime. The integration is selected architecturally but is **not implemented or tested yet**. See [the decision record](docs/LUAU_INTEGRATION.md) and THIRD_PARTY_NOTICES.md.
 
 ## Current status
 

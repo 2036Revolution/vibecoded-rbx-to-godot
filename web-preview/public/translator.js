@@ -4,7 +4,7 @@
   const summary = document.getElementById("summary");
   const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
-  function translateLine(raw, depth, stack) {
+  function mapCondition(expression) {\n    return expression.replace(/\\bnil\\b/g, "null").replace(/~=/g, "!=");\n  }\n\n  function translateLine(raw, depth, stack) {
     const indentMatch = raw.match(/^\s*/);
     const body = raw.slice(indentMatch[0].length);
     const pad = "    ".repeat(Math.max(0, depth));
@@ -22,17 +22,17 @@
     let m = body.match(/^elseif\s+(.+)\s+then\s*$/);
     if (m) {
       if (stack.length === 0) return { code: raw, status: "red", depth, change: false, note: "Unmatched elseif" };
-      return { code: "    ".repeat(Math.max(0, depth - 1)) + "elif " + m[1] + ":", status: "green", depth: Math.max(0, depth - 1), change: true };
+      return { code: "    ".repeat(Math.max(0, depth - 1)) + "elif " + mapCondition(m[1]) + ":", status: /\\bnil\\b|~=/.test(m[1]) ? "yellow" : "green", depth: Math.max(0, depth - 1), change: true };
     }
     m = body.match(/^while\s+(.+)\s+do\s*$/);
     if (m) {
       stack.push("while");
-      return { code: pad + "while " + m[1] + ":", status: "green", depth, change: true, nextDepth: depth + 1 };
+      return { code: pad + "while " + mapCondition(m[1]) + ":", status: /\\bnil\\b|~=/.test(m[1]) ? "yellow" : "green", depth, change: true, nextDepth: depth + 1 };
     }
     m = body.match(/^if\s+(.+)\s+then\s*$/);
     if (m) {
       stack.push("if");
-      return { code: pad + "if " + m[1] + ":", status: "green", depth, change: true, nextDepth: depth + 1 };
+      return { code: pad + "if " + mapCondition(m[1]) + ":", status: /\\bnil\\b|~=/.test(m[1]) ? "yellow" : "green", depth, change: true, nextDepth: depth + 1 };
     }
     m = body.match(/^local\s+function\s+([A-Za-z_][\w]*)\s*\((.*)\)\s*$/);
     if (m) {

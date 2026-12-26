@@ -70,12 +70,16 @@ test("preview HTTP service serves the viewer and imports an RBXM model", async (
     assert.equal(result.instances[1].className, "Part");
     assert.deepEqual(result.instances[1].properties.Size.value, { X: 4, Y: 1, Z: 2 });
 
-    const rejected = await fetch(base + "/api/import", {
+    const xml = Buffer.from('<?xml version="1.0"?><roblox version="4"><Item class="Folder" referent="RBX0"><Properties><string name="Name">XMLFolder</string></Properties></Item></roblox>');
+    const importedXml = await fetch(base + "/api/import", {
       method: "POST",
       headers: { "content-type": "application/octet-stream", "x-file-name": "model.rbxmx" },
-      body: Buffer.alloc(64)
+      body: xml
     });
-    assert.equal(rejected.status, 415);
+    assert.equal(importedXml.status, 200);
+    const xmlResult = await importedXml.json();
+    assert.equal(xmlResult.format, "RBXMX");
+    assert.equal(xmlResult.instances[0].name, "XMLFolder");
   } finally {
     child.kill("SIGTERM");
     await new Promise(resolve => {

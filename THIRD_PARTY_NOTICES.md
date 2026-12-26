@@ -13,7 +13,7 @@ Before importing any code, verify the exact upstream revision and license, prese
 | [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) | Rust binary Roblox model reader | MIT OR Apache-2.0 (upstream README) | Potential Rust parser reference. Upstream README lists XML support as unfinished. |
 
 | [Luau](https://github.com/luau-lang/luau) | Embedded Luau compiler and VM | MIT | Selected source dependency; not yet vendored or built into this project. Preserve upstream license and notices when integrating. |
-| [godot-cpp](https://github.com/godotengine/godot-cpp) | Official Godot GDExtension C++ bindings | MIT | Selected native binding dependency; not yet vendored or built into this project. |
+| [godot-cpp](https://github.com/godotengine/godot-cpp) | Official Godot GDExtension C++ bindings | MIT | Selected native binding dependency; not yet vendored or built into this project. |\n| [Three.js](https://github.com/mrdoob/three.js) | Browser 3D viewport rendering | MIT | Integrated as the pinned `three@0.170.0` npm dependency in `web-preview/`. Used only to display the supported preview geometry. |
 
 ## Attribution policy
 
@@ -23,4 +23,4 @@ Before importing any code, verify the exact upstream revision and license, prese
 - Keep Roblox-owned textures, meshes, fonts, sounds, animations, and other assets separate from this project's code license.
 - Do not claim affiliation with or endorsement by Roblox Corporation, Godot Foundation, or the listed projects.
 
-The `web-preview/` service depends on the published `rbxm-parser@1.1.4` npm package at runtime. Its MIT license applies to that dependency; installing the package retrieves it from npm. No upstream parser source is copied into this repository, and no Roblox proprietary assets are included.
+The `web-preview/` service depends on the published `rbxm-parser@1.1.4` and `three@0.170.0` npm packages at runtime. Their respective MIT licenses apply to those dependencies; installing the packages retrieves them from npm. No upstream parser source is copied into this repository, and no Roblox proprietary assets are included.

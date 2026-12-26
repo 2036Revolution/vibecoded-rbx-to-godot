@@ -1,0 +1,1 @@
+{"name":"rbx-godot-web-preview","private":true,"type":"module","description":"Self-hostable browser inspection preview for Roblox RBXM models.","scripts":{"start":"node server.mjs","test":"node --test"},"engines":{"node":">=20"},"dependencies":{"rbxm-parser":"1.1.4"}}

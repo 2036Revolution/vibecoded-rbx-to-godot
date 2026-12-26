@@ -16,8 +16,9 @@ The output refreshes on every input edit and also has a Translate now button. Gr
 - Lua `--` comments → GDScript `#` comments.
 - `~=` → `!=`, `nil` → `null`, and `..` → `+` outside quoted strings (yellow because semantics can differ).
 - Basic `function name(...)` declarations → `func name(...):` (yellow).
+- `task.wait(seconds)` → `await get_tree().create_timer(seconds).timeout` (yellow; approximate timer/yield behavior, and requires a Node script with SceneTree access).
 
-Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `task.wait`, `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red.
+Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red. `game:Destroy()` is deliberately left red: Roblox `game` is the DataModel, which is not equivalent to Godot's SceneTree or an individual Node.
 
 This is not a full Luau parser, GDScript compiler, or complete translator. Green means syntax mapping only, not that the complete script has been tested. The repository's unofficial compatibility/API documentation is the reference; it does not justify inventing missing mappings.
 

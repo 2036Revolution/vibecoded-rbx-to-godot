@@ -6,6 +6,29 @@
 **Parameters:** None  
 **Returns:** Nothing (`() `)
 
+## Quick guide
+
+**Use it when:** You want to permanently remove an object and everything inside it.
+
+**Roblox Luau:**
+```lua
+local part = workspace:FindFirstChild("TemporaryPart")
+if part then
+    part:Destroy()
+end
+```
+
+**Godot 4:**
+```gdscript
+var part := get_node_or_null("TemporaryPart")
+if part:
+    part.queue_free()
+```
+
+**Remember:** `Destroy()` is permanent. Use `Parent = nil` if you want to keep the object and reuse it. Godot's `queue_free()` is only a basic native equivalent; the compatibility runtime needs additional Roblox-specific behavior.
+
+## Full guide
+
 ## What it does
 
 `Destroy()` permanently disposes of an Instance. Roblox documents that it:

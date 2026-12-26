@@ -65,6 +65,7 @@ function showModel(data) {
   model = data;
   document.querySelector("#summary-file").textContent = data.filename;
   document.querySelector("#summary-count").textContent = data.instanceCount.toLocaleString();
+  document.querySelector("#summary-format").textContent = data.format;
   summary.hidden = false; workspace.hidden = false; buildTree(); show3DPreview(document.querySelector("#viewport"), data);
   setMessage("Imported " + data.instanceCount.toLocaleString() + " Instances. " + (data.warnings || []).join(" "));
 }

@@ -30,13 +30,36 @@ export function show3DPreview(canvas, model) {
   const target = new THREE.Vector3();
   const objectGroup = new THREE.Group();
   scene.add(objectGroup);
-  const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+  const geometries = new Map();
   const buckets = new Map();
   const materials = [];
+  function geometryFor(type) {
+    if (geometries.has(type)) return geometries.get(type);
+    let geometry;
+    if (type === "sphere") {
+      geometry = new THREE.SphereGeometry(0.5, 20, 14);
+    } else if (type === "cylinder") {
+      geometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 20, 1);
+      geometry.rotateZ(Math.PI / 2);
+    } else if (type === "wedge") {
+      geometry = new THREE.BoxGeometry(1, 1, 1);
+      const positions = geometry.attributes.position;
+      for (let index = 0; index < positions.count; index++) {
+        if (positions.getZ(index) < 0 && positions.getY(index) > 0) positions.setY(index, -0.5);
+      }
+      geometry.computeVertexNormals();
+    } else {
+      geometry = new THREE.BoxGeometry(1, 1, 1);
+    }
+    geometries.set(type, geometry);
+    return geometry;
+  }
 
   for (const part of parts) {
     const opacity = Math.round(part.opacity * 10) / 10;
-    if (!buckets.has(opacity)) buckets.set(opacity, []);
+    const geometryType = part.geometryType || "box";
+    const bucketKey = opacity + "|" + geometryType;
+    if (!buckets.has(bucketKey)) buckets.set(bucketKey, { opacity, geometryType, entries: [] });
     const orientation = part.orientation;
     const rotationMatrix = new THREE.Matrix4().set(
       orientation[0], orientation[1], orientation[2], 0,
@@ -50,13 +73,13 @@ export function show3DPreview(canvas, model) {
       quaternion,
       new THREE.Vector3(part.size.X, part.size.Y, part.size.Z)
     );
-    buckets.get(opacity).push({
+    buckets.get(bucketKey).entries.push({
       matrix,
       color: new THREE.Color().setRGB(part.color.R, part.color.G, part.color.B, THREE.SRGBColorSpace)
     });
   }
 
-  for (const [opacity, entries] of buckets) {
+  for (const { opacity, geometryType, entries } of buckets.values()) {
     const material = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       vertexColors: true,
@@ -66,7 +89,7 @@ export function show3DPreview(canvas, model) {
       metalness: 0
     });
     materials.push(material);
-    const mesh = new THREE.InstancedMesh(boxGeometry, material, entries.length);
+    const mesh = new THREE.InstancedMesh(geometryFor(geometryType), material, entries.length);
     for (let index = 0; index < entries.length; index++) {
       mesh.setMatrixAt(index, entries[index].matrix);
       mesh.setColorAt(index, entries[index].color);
@@ -152,7 +175,7 @@ export function show3DPreview(canvas, model) {
     canvas.removeEventListener("wheel", wheel);
     window.removeEventListener("resize", resize);
     for (const material of materials) material.dispose();
-    boxGeometry.dispose();
+    for (const geometry of geometries.values()) geometry.dispose();
     renderer.dispose();
     scene.clear();
     activeCleanup = null;

@@ -24,3 +24,21 @@ test("labels unsupported part geometry as an approximation", () => {
   assert.equal(result.parts[0].geometryType, "box-approximation");
   assert.equal(result.approximateCount, 1);
 });
+
+test("uses primitive geometry for Ball and Cylinder Parts", () => {
+  const result = buildPreviewGeometry({ instanceCount: 2, instances: [
+    { id:"i1", className:"Part", name:"Ball", properties:{ Shape:{value:"Ball"} } },
+    { id:"i2", className:"Part", name:"Cylinder", properties:{ Shape:{value:"Cylinder"} } }
+  ] });
+  assert.deepEqual(result.parts.map(part => part.geometryType), ["sphere", "cylinder"]);
+  assert.equal(result.approximateCount, 0);
+});
+
+test("uses wedge geometry while retaining approximations for unsupported classes", () => {
+  const result = buildPreviewGeometry({ instanceCount: 2, instances: [
+    { id:"i1", className:"WedgePart", name:"Wedge", properties:{} },
+    { id:"i2", className:"UnionOperation", name:"Union", properties:{} }
+  ] });
+  assert.deepEqual(result.parts.map(part => part.geometryType), ["wedge", "box-approximation"]);
+  assert.equal(result.approximateCount, 1);
+});

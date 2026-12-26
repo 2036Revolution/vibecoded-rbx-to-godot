@@ -1,0 +1,76 @@
+# Instance.Parent
+
+**Class:** `Instance`  
+**Member type:** Property  
+**Type:** `Instance?`  
+**Default:** `nil` for newly created Instances.
+
+## What it does
+
+`Parent` identifies the Instance that contains an object in the DataModel hierarchy. Setting Parent changes the object's place in that hierarchy.
+
+An Instance is a **child** of its immediate Parent. Its **descendants** include its children and all deeper nested objects. Its **ancestors** are the objects above it in the hierarchy.
+
+New Instances created with `Instance.new()` initially have no Parent. They generally do not appear in the live experience until parented to an object in the DataModel.
+
+## Parenting an Instance
+
+```lua
+local folder = Instance.new("Folder")
+folder.Name = "RuntimeObjects"
+folder.Parent = workspace
+
+local part = Instance.new("Part")
+part.Name = "ExamplePart"
+part.Parent = folder
+```
+
+## Temporarily removing an Instance
+
+Setting Parent to nil removes an object from the hierarchy without destroying it. It can be parented again later:
+
+```lua
+local part = workspace:FindFirstChild("ReusablePart")
+
+if part then
+    part.Parent = nil
+    task.wait(1)
+    part.Parent = workspace
+end
+```
+
+This is different from calling `Destroy()`, which locks Parent and recursively destroys descendants.
+
+## Replication note
+
+Roblox documents that a server-created object does not replicate to clients until it is parented to a replicated object. When creating an object and setting several properties, Roblox recommends setting Parent last so clients do not observe a partially configured object.
+
+## Godot compatibility requirements
+
+The Godot DataModel should treat Parent as a first-class hierarchy relationship, not merely expose the Godot Node's parent directly.
+
+A compatible implementation should:
+
+1. Maintain one authoritative Instance tree.
+2. Keep Parent, child lists, descendant queries, and ancestor queries consistent after every reparent.
+3. Reject invalid parenting operations, including cycles and parenting a destroyed Instance.
+4. Emit the appropriate child/descendant and ancestry signals with Roblox-compatible ordering.
+5. Keep the Godot scene tree synchronized through an adapter.
+6. Preserve the distinction between an unparented live Instance and a destroyed Instance.
+7. Keep replication/network authority separate from local scene-tree parenting.
+
+## Related APIs
+
+- [Instance:Destroy()](Destroy.md)
+- [Instance:Clone()](Clone.md)
+- `Instance:GetChildren()`
+- `Instance:GetDescendants()`
+- `Instance.ChildAdded`, `Instance.ChildRemoved`
+- `Instance.DescendantAdded`, `Instance.DescendantRemoving`
+- `Instance.AncestryChanged`
+
+## Official reference
+
+- [Roblox Creator Hub — Instance](https://create.roblox.com/docs/reference/engine/classes/Instance)
+
+This page describes the target behavior; implementation and signal parity still require tests.

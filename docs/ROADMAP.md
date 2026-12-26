@@ -64,7 +64,7 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [x] Build the browser upload and import-progress interface for binary RBXM.
 - [x] Implement a self-hostable Node.js runtime import service.
 - [x] Connect binary RBXM parsing to the preview service.
-- [ ] Add RBXMX/XML parsing.
+- [x] Add RBXMX/XML parsing.
 - [x] Display the Roblox-style Instance hierarchy and stored properties in the browser.
 - [x] Render basic Part boxes in an interactive browser 3D viewport.
 - [ ] Render accurate MeshPart, wedge, and CSG geometry.

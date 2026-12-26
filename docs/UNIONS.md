@@ -1,6 +1,8 @@
 # Unions to 3D files
 
-Rebuilds the unions in a Roblox model from their pieces and negatives, and saves each one as a `.glb` file. Blender, Godot, and most 3D programs open `.glb`. For FBX, open the `.glb` in Blender and export it from there.
+To convert a whole place with its unions, see [converting places](PLACES.md). This page is for getting unions as separate 3D files.
+
+Rebuilds the unions in a Roblox file (`.rbxm`, `.rbxmx`, `.rbxl`, `.rbxlx`) from their pieces and negatives, and saves each one as a `.glb` file. Blender, Godot, and most 3D programs open `.glb`. For FBX, open the `.glb` in Blender and export it from there.
 
 Needs **Godot 4.4 or newer** (tested with 4.7.1). The rest of this project still targets 4.3.
 
@@ -24,7 +26,6 @@ The output folder gets the `.glb` files and `unions.json`, which lists every uni
 ## Limits
 
 - **Pieces stored on Roblox:** many unions only hold an asset ID. They are listed as not converted. If you have those asset files, put them in a folder as `<asset id>.rbxm` and add that folder as the third argument. This tool does not download anything.
-- `.rbxmx` files are not supported. Save as `.rbxm`.
 - Unions with a MeshPart inside only work if the finished shape is in the file.
 - Materials and textures are not converted, only colors.
 - The browser preview still shows unions as boxes.

@@ -5,6 +5,126 @@ extends RefCounted
 
 const KEY := [86, 46, 110, 88, 49, 32, 48, 4, 52, 105, 12, 119, 12, 1, 94, 0, 26, 96, 55, 105, 29, 82, 43, 7, 79, 36, 89, 101, 83, 4, 122]
 
+## Collision shape: always in the file. Close to the real shape, built from convex pieces.
+static func from_physics(data: PackedByteArray) -> ArrayMesh:
+	if data.size() < 16 or data.decode_u32(6) != 8 or data.decode_u32(12) != 0xFD2FB528:
+		return null
+	var z := data.slice(12)
+	var o := 5 if z[4] & 32 else 6
+	var full := 0
+	match z[4] >> 6:
+		0: full = z[o] if z[4] & 32 else 0
+		1: full = z.decode_u16(o) + 256
+		2: full = z.decode_u32(o)
+	if full < 60 or full > 1 << 28:
+		return null
+	var d := z.decompress(full, FileAccess.COMPRESSION_ZSTD)
+	if d.size() < 60:
+		return null
+	var hulls := d.decode_u32(0)
+	var vert_count := d.decode_u32(4)
+	var extra := d.decode_u32(20)
+	var bit_count := d.decode_u32(24)
+	var bit_bytes := d.decode_u32(28)
+	var vert_bytes := d.decode_u32(32)
+	if 60 + extra + bit_bytes + vert_bytes != d.size() or vert_bytes != vert_count * 12:
+		return null
+	var bits := PackedByteArray()
+	bits.resize(bit_count)
+	var k := 0
+	var at := 60 + extra
+	while k < bit_count:
+		var word := d.decode_u32(at)
+		at += 4
+		var n := mini(32, bit_count - k)
+		for j in n:
+			bits[k + j] = (word >> (n - 1 - j)) & 1
+		k += n
+	var f := d.slice(d.size() - vert_bytes).to_float32_array()
+	var out := PackedVector3Array()
+	var base := 0
+	k = 0
+	for h in hulls:
+		# One closed convex piece: C=0 S=100 R=101 L=110 E=111
+		var ops := PackedByteArray()
+		var open := 1
+		var verts := 3
+		while open > 0:
+			if k >= bit_count:
+				return null
+			if bits[k] == 0:
+				ops.append(0)
+				verts += 1
+				k += 1
+				continue
+			if k + 2 >= bit_count:
+				return null
+			var op := 1 + bits[k + 1] * 2 + bits[k + 2]
+			k += 3
+			ops.append(op)
+			if op == 1: open += 1
+			elif op == 4: open -= 1
+		if (base + verts) * 3 > f.size():
+			return null
+		var tris := _hull_triangles(ops)
+		if tris.is_empty():
+			return null
+		for t in tris:
+			var q := 3 * (base + t)
+			out.append(Vector3(f[q], f[q + 1], f[q + 2]))
+		base += verts
+	return _flat(out)
+
+static func _hull_triangles(ops: PackedByteArray) -> PackedInt32Array:
+	var delta := [1, 1, -1, -1, -3]
+	var span := {}
+	var waiting := []
+	for i in ops.size():
+		for w in waiting: w[1] += delta[ops[i]]
+		if ops[i] == 1:
+			waiting.append([i, 0])
+		elif ops[i] == 4 and not waiting.is_empty():
+			var w: Array = waiting.pop_back()
+			span[w[0]] = -w[1]
+	# The loop is a ring; loop[0] -> loop[1] is the edge the next triangle sits on.
+	var tris := PackedInt32Array([0, 2, 1])
+	var loop := PackedInt32Array([0, 2, 1])
+	var stack := []
+	var fresh := 3
+	for i in ops.size():
+		var a := loop[0]
+		var b := loop[1]
+		match ops[i]:
+			0:
+				tris.append_array([b, a, fresh])
+				loop[0] = fresh
+				loop.append(a)
+				fresh += 1
+			1:
+				var n: int = span[i]
+				if n < 3 or n >= loop.size(): return PackedInt32Array()
+				var v := loop[n]
+				tris.append_array([b, a, v])
+				var left := PackedInt32Array([a])
+				left.append_array(loop.slice(n))
+				stack.append(left)
+				loop = loop.slice(0, n)
+				loop[0] = v
+			2:
+				tris.append_array([b, a, loop[2]])
+				loop.remove_at(1)
+			3:
+				var v := loop[loop.size() - 1]
+				tris.append_array([b, a, v])
+				loop.remove_at(loop.size() - 1)
+				loop.remove_at(0)
+				loop.insert(0, v)
+			4:
+				if loop.size() != 3: return PackedInt32Array()
+				tris.append_array([b, a, loop[2]])
+				loop = stack.pop_back() if not stack.is_empty() else PackedInt32Array()
+	return tris
+
 static func _flat(v: PackedVector3Array) -> ArrayMesh:
 	if v.size() < 3:
 		return null

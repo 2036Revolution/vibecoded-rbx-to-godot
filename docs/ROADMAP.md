@@ -66,6 +66,8 @@ These tasks support the three phases but do not change their order:
 - [x] Add binary RBXM and XML RBXMX parsing/inspection foundations.
 - [x] Add the browser-based model preview and basic primitive rendering.
 - [ ] Preserve unknown model classes/properties and improve import fidelity.
+- [x] Convert whole `.rbxl`, `.rbxlx`, `.rbxm` and `.rbxmx` files to Godot projects ([guide](PLACES.md)).
+- [ ] Converter: run the scripts (needs Phases 1 to 3), terrain, sounds, effects, SurfaceGui and BillboardGui, moving joints, characters.
 - [x] Convert unions to `.glb` files from their pieces and negatives ([guide](UNIONS.md)).
 - [ ] Show converted unions in the browser preview and the Godot runtime.
 - [ ] Improve MeshPart, wedge, material, texture, and asset rendering.

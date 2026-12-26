@@ -1,11 +1,13 @@
 @tool
 extends RefCounted
-## Reads Roblox binary files (.rbxl / .rbxm) into simple column tables.
+## Reads Roblox files (.rbxl, .rbxm, and with rbx_xml.gd .rbxlx, .rbxmx) into simple column tables.
 
 const WANT := ["Name", "CFrame", "size", "Size", "Color3uint8", "shape", "Shape", "InitialSize", "UsePartColor", "AssetId",
 	"MeshData", "MeshData2", "ChildData", "ChildData2"]
 
 var error := ""
+var everything := false             # true: every property, not only the ones in WANT
+var skipped := {}                  # "Class.Property" -> number of the type that is not known
 var cls := PackedStringArray()     # class name per instance
 var parent := PackedInt32Array()   # parent index per instance, -1 = top
 var children: Array = []           # child indices per instance
@@ -20,7 +22,9 @@ var _p := 0
 
 func prop(i: int, name: String, fallback = null):
 	var c: Dictionary = columns[kind[i]]
-	return c[name][row[i]] if c.has(name) else fallback
+	if not c.has(name): return fallback
+	var v = c[name][row[i]] if row[i] < c[name].size() else null
+	return v if v != null else fallback
 
 func text(i: int, name: String) -> String:
 	var v = prop(i, name)
@@ -30,7 +34,8 @@ func load_file(path: String) -> bool: return load_bytes(FileAccess.get_file_as_b
 
 func load_bytes(f: PackedByteArray) -> bool:
 	if f.size() < 32 or f.slice(0, 8).get_string_from_ascii() != "<roblox!":
-		error = "Not a binary Roblox file. In Studio, save as .rbxl or .rbxm (not .rbxlx / .rbxmx)."
+		if f.slice(0, 1024).get_string_from_utf8().contains("<roblox"): return load("res://scripts/unions/rbx_xml.gd").fill(self, f)
+		error = "This is not a Roblox file (.rbxl, .rbxlx, .rbxm or .rbxmx)."
 		return false
 	var at := 32
 	while at + 16 <= f.size():
@@ -139,14 +144,14 @@ func _read_prop() -> void:
 	var id := _u32()
 	var t: Array = _types[id]
 	var name := _str().get_string_from_utf8()
-	if name not in WANT or _p >= _b.size():
+	if (not everything and name not in WANT) or _p >= _b.size():
 		return
 	var n: int = t[1]
 	var format := _b[_p]
 	_p += 1
 	var v = _values(format, n)
-	if v != null:
-		columns[id][name] = v
+	if v != null: columns[id][name] = v
+	elif format != 31 and format != 33: skipped[t[0] + "." + name] = format
 
 func _values(format: int, n: int):
 	var out := []
@@ -181,6 +186,69 @@ func _values(format: int, n: int):
 					rot.append(_axis_basis(id - 1))
 			var x := _f32(n); var y := _f32(n); var z := _f32(n)
 			for i in n: out.append(Transform3D(rot[i], Vector3(x[i], y[i], z[i])))
+			return out
+		5:
+			for i in n: out.append(_b.decode_double(_p + i * 8))
+			return out
+		6:
+			var s := _f32(n); var o := _i32(n)
+			for i in n: out.append([s[i], o[i]])
+			return out
+		7:      # [x scale, x offset, y scale, y offset]
+			var sx := _f32(n); var sy := _f32(n); var ox := _i32(n); var oy := _i32(n)
+			for i in n: out.append([sx[i], ox[i], sy[i], oy[i]])
+			return out
+		8:
+			for i in n:
+				var f := _b.slice(_p, _p + 24).to_float32_array()
+				_p += 24
+				out.append([Vector3(f[0], f[1], f[2]), Vector3(f[3], f[4], f[5])])
+			return out
+		10:
+			for i in n: out.append(_b[_p + i])
+			return out
+		13:
+			var x := _f32(n); var y := _f32(n)
+			for i in n: out.append(Vector2(x[i], y[i]))
+			return out
+		20:
+			for i in n: out.append(Vector3(_b.decode_s16(_p + i * 6), _b.decode_s16(_p + i * 6 + 2), _b.decode_s16(_p + i * 6 + 4)))
+			return out
+		21, 22:      # [time, value (or r, g, b), spread] for every point
+			var wide := 3 if format == 21 else 5
+			for i in n:
+				var points := []
+				for k in _u32():
+					points.append(Array(_b.slice(_p, _p + wide * 4).to_float32_array()))
+					_p += wide * 4
+				out.append(points)
+			return out
+		23:
+			for i in n: out.append(Vector2(_b.decode_float(_p + i * 8), _b.decode_float(_p + i * 8 + 4)))
+			return out
+		24:
+			var ax := _f32(n); var ay := _f32(n); var bx := _f32(n); var by := _f32(n)
+			for i in n: out.append(Rect2(ax[i], ay[i], bx[i] - ax[i], by[i] - ay[i]))
+			return out
+		25:      # density, friction, elasticity, and their weights. Empty = the material's own
+			for i in n:
+				var has := _b[_p]
+				_p += 1
+				var many := (6 if has & 2 else 5) if has & 1 else 0
+				out.append(Array(_b.slice(_p, _p + many * 4).to_float32_array()))
+				_p += many * 4
+			return out
+		27:
+			for i in n:
+				var v := 0
+				for k in 8: v = (v << 8) | _b[_p + k * n + i]
+				out.append(((v >> 1) & 0x7FFFFFFFFFFFFFFF) ^ -(v & 1))
+			return out
+		30:
+			_p += 1
+			var frames: Array = _values(16, n)
+			_p += 1
+			for i in n: out.append(frames[i] if _b[_p + i] else null)
 			return out
 		26:
 			for i in n: out.append(Color8(_b[_p + i], _b[_p + n + i], _b[_p + 2 * n + i]))

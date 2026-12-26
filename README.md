@@ -1,8 +1,14 @@
 # VibeCoded RBX to Godot
 
-**An experimental, vibe-coded Roblox compatibility runtime for Godot, powered by Luau.**
+**Converts whole Roblox files (`.rbxl`, `.rbxlx`, `.rbxm`, `.rbxmx`) into Godot projects, automatically.**
 
-This project aims to run Roblox-style instances and Luau scripts inside Godot while preserving Roblox's data model and behavior as closely as practical. It is not a destructive one-click converter that rewrites Roblox projects into unrelated Godot scenes or GDScript.
+1. Download this repository and open it in Godot 4.4 or newer.
+2. Press Play, then pick or drop a Roblox file.
+3. Open the new project that appears next to your file, and press Play there.
+
+The new project has every instance with its name and place in the tree, parts, unions, collision, lights, ScreenGuis, scripts as files, and a player that walks like in Roblox. `roblox_report.txt` in it says exactly what is not the same yet. More: [converting places](docs/PLACES.md).
+
+**Scripts do not run yet.** The second half of this project is a Luau runtime that will run the original scripts in Godot, without rewriting them into GDScript.
 
 > **Development disclosure:** This is a vibe-coded / AI-assisted open-source project. Generated code and documentation require human review, testing, security checks, and license review. Compatibility is experimental and must not be assumed until demonstrated by tests.
 
@@ -12,13 +18,12 @@ This project aims to run Roblox-style instances and Luau scripts inside Godot wh
 - Execute original Luau scripts through an embedded Luau runtime; do not translate them into GDScript.
 - Provide Roblox-like APIs and services incrementally.
 - Use Godot as the rendering, physics, audio, and platform backend through adapters.
-- Load supported Roblox models from RBXM / RBXMX files and publicly accessible asset IDs.
+- Convert whole places and models (RBXL, RBXLX, RBXM, RBXMX) automatically, without made-up replacements: what can not be converted is reported.
 - Reproduce classic Roblox materials from the pre-2022 material system where feasible.
 - Keep original asset identifiers and metadata instead of silently discarding unsupported content.
 
 ## Explicit non-goals for the initial scope
 
-- Full-place RBXL / RBXLX importing. Large place files are out of the initial scope.
 - Automatically translating Roblox Luau into GDScript.
 - Claiming complete Roblox engine compatibility.
 - Bypassing Roblox permissions, private-asset restrictions, or authentication.

@@ -4,7 +4,6 @@ extends SceneTree
 ## asset_folder: files called <asset id>.rbxm, for unions whose pieces are stored on Roblox and not in the model.
 
 const Reader := preload("res://scripts/unions/rbx_reader.gd")
-const Shapes := preload("res://scripts/unions/rbx_shapes.gd")
 const Builder := preload("res://scripts/unions/union_builder.gd")
 
 func _initialize() -> void: _run.call_deferred()
@@ -34,7 +33,7 @@ static func convert_file(host: Node, file: String, out: String, assets := "") ->
 	if not r.load_file(file): return {"error": r.error}
 	if DirAccess.make_dir_recursive_absolute(out) != OK: return {"error": "The folder %s can not be made." % out}
 	var builder := Builder.new()
-	var made := {}          # same pieces, size and color -> its file
+	var made := {}          # what the builder gave -> its file
 	var list := []
 	for i in r.cls.size():
 		if r.cls[i] not in ["UnionOperation", "IntersectOperation"]: continue
@@ -42,37 +41,17 @@ static func convert_file(host: Node, file: String, out: String, assets := "") ->
 		var turn := at.basis.get_rotation_quaternion()
 		var one := {"path": _path(r, i), "class": r.cls[i], "position": [at.origin.x, at.origin.y, at.origin.z], "rotation": [turn.x, turn.y, turn.z, turn.w]}
 		list.append(one)
-		var pieces := Builder.pieces_of(r, i)
-		var finished := Shapes.from_union(Builder.finished_of(r, i))
-		if pieces.is_empty() and finished == null:
-			var id := _asset_id(r, i)
-			var stored := assets.path_join(id + ".rbxm")
-			if id == "": one.error = "it has no pieces and no finished shape"; continue
-			if assets == "" or not FileAccess.file_exists(stored): one.error = "its pieces are stored on Roblox as asset " + id; continue
-			var q := Builder.open_bytes(FileAccess.get_file_as_bytes(stored))
-			if q == null: one.error = "asset %s can not be read" % id; continue
-			for k in q.cls.size():
-				if pieces.is_empty(): pieces = Builder.pieces_of(q, k)
-				if finished == null: finished = Shapes.from_union(Builder.finished_of(q, k))
 		var size := Builder._size(r, i)
 		var first: Vector3 = r.prop(i, "InitialSize", size)
 		if first.x < 1e-6 or first.y < 1e-6 or first.z < 1e-6: first = size
-		var color = Builder._color(r, i) if r.prop(i, "UsePartColor", 0) else null
-		var same := Builder.signature(pieces, r.cls[i]) if not pieces.is_empty() else ""
-		if same != "": same += str([size, first, color])
-		if made.has(same): one.merge(made[same]); continue
-		var got := {"error": "it has no pieces"}
-		if not pieces.is_empty(): got = await builder.build(host, pieces, r.cls[i], first, finished, color, size / first)
-		if got.has("error") and finished:
-			var why: String = got.error
-			got = Builder.from_finished(finished, color, size / first)
-			got.check = "Roblox's finished shape, because " + why
+		var got := await builder.solve(host, r, i, assets, first, Builder._color(r, i) if r.prop(i, "UsePartColor", 0) else null, size / first)
 		if got.has("error"): one.error = got.error; continue
+		if made.has(got): one.merge(made[got]); continue
 		var name := "%04d_%s.glb" % [list.size(), r.text(i, "Name").validate_filename().left(60)]
 		if not _save(got.mesh, out.path_join(name)): one.error = "the file %s can not be saved" % name; continue
 		var result := {"file": name, "check": got.check, "triangles": got.tris}
 		one.merge(result)
-		if same != "": made[same] = result
+		made[got] = result
 	var f := FileAccess.open(out.path_join("unions.json"), FileAccess.WRITE)
 	if f == null: return {"error": "unions.json can not be saved in " + out}
 	f.store_string(JSON.stringify(list, "  "))
@@ -84,10 +63,6 @@ static func _path(r: Reader, i: int) -> String:
 		i = r.parent[i]
 		o = r.text(i, "Name") + "." + o
 	return o
-
-static func _asset_id(r: Reader, i: int) -> String:
-	var hit := RegEx.create_from_string("\\d+").search(r.text(i, "AssetId"))
-	return hit.get_string() if hit else ""
 
 static func _save(mesh: ArrayMesh, path: String) -> bool:
 	var n := MeshInstance3D.new()

@@ -185,6 +185,42 @@ func _build(host: Node, kids: PackedByteArray, cls: String, size: Vector3, finis
 		if absf(a / b - 1.0) > .07 or far > .05 * maxf(box.size.length(), .1): return {"error": check}
 	return {"mesh": _finish(tri, scale), "tris": tri.v.size() / 3, "check": check}
 
+## Finds the pieces of union i, in the file or in the asset folder, and builds it. {mesh, tris, check} or {error}.
+func solve(host: Node, r: Reader, i: int, assets: String, native: Vector3, color = null, scale := Vector3.ONE) -> Dictionary:
+	var pieces := pieces_of(r, i)
+	var finished := Shapes.from_union(finished_of(r, i))
+	if pieces.is_empty() and finished == null:
+		var id := asset_id(r, i)
+		if id == "": return {"error": "it has no pieces and no finished shape"}
+		var stored := assets.path_join(id + ".rbxm")
+		if assets == "" or not FileAccess.file_exists(stored): return {"error": "its pieces are stored on Roblox as asset " + id}
+		var q := open_bytes(FileAccess.get_file_as_bytes(stored))
+		if q == null: return {"error": "asset %s can not be read" % id}
+		for k in q.cls.size():
+			if pieces.is_empty(): pieces = pieces_of(q, k)
+			if finished == null: finished = Shapes.from_union(finished_of(q, k))
+	var same := signature(pieces, r.cls[i]) if not pieces.is_empty() else ""
+	if same != "":
+		same += str([native, color, scale])
+		if _solved.has(same): return _solved[same]
+	var got := {"error": "it has no pieces"}
+	if not pieces.is_empty(): got = await build(host, pieces, r.cls[i], native, finished, color, scale)
+	if got.has("error") and finished:
+		var why: String = got.error
+		got = from_finished(finished, color, scale)
+		got.check = "Roblox's finished shape, because " + why
+	if same != "" and not got.has("error"): _solved[same] = got
+	return got
+
+static func asset_id(r: Reader, i: int) -> String: return number(r.text(i, "AssetId") if r.text(i, "AssetId") != "" else r.text(i, "Content"))
+
+## The number in rbxassetid://123 and http://www.roblox.com/asset/?id=123
+static func number(link: String) -> String:
+	var hit := RegEx.create_from_string("(?:id=|assetid://)(\\d+)").search(link)
+	return hit.get_string(1) if hit else link if link.is_valid_int() else ""
+
+var _solved := {}
+
 ## The shape Roblox saved, for unions whose pieces can not be used.
 static func from_finished(finished: ArrayMesh, color = null, scale := Vector3.ONE) -> Dictionary:
 	var t := _triangles(finished)

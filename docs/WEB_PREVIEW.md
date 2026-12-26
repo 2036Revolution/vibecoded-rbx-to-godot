@@ -19,9 +19,9 @@ The current native Luau GDExtension is a desktop/server native library. It canno
 
 ## Implemented first milestone (RBXM/RBXMX inspection)
 
-The `web-preview/` directory now contains a self-hostable Node.js service, a browser upload page with progress, an Instance tree, a stored-property inspector, a Three.js viewport for basic Part boxes, and an adapter around the MIT-licensed `rbxm-parser@1.1.4` package. The service accepts binary `.rbxm` and XML `.rbxmx` uploads. It does not execute scripts. Automated tests cover model serialization and a generated RBXM parser round-trip; the GitHub Actions workflow is responsible for validating the dependency and tests.
+The `web-preview/` directory now contains a self-hostable Node.js service, a browser upload page with progress, an Instance tree, a stored-property inspector, a lazy-loaded Explorer, a Three.js instanced viewport for basic Part boxes, and an adapter around the MIT-licensed `rbxm-parser@1.1.4` package. The service accepts binary `.rbxm` and XML `.rbxmx` uploads. It does not execute scripts. Automated tests cover model serialization and a generated RBXM parser round-trip; the GitHub Actions workflow is responsible for validating the dependency and tests.
 
-The service currently parses in its own Node.js process and has configurable upload and Instance-count limits. It is intended for local/trusted self-hosting, not direct public exposure. Add process isolation, authentication, rate limiting, parser hardening, and a TLS reverse proxy before exposing it to untrusted users.
+The service currently parses in its own Node.js process and has configurable upload and Instance-count limits. The browser expands Explorer branches on demand, paginates large child lists, and batches preview boxes with instanced rendering to reduce DOM and draw-call overhead. It is intended for local/trusted self-hosting, not direct public exposure. Add process isolation, authentication, rate limiting, parser hardening, and a TLS reverse proxy before exposing it to untrusted users.
 
 ## First usable milestone
 

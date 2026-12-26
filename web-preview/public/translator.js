@@ -97,10 +97,11 @@
       }
       if ((match = trimmed.match(/^task\.wait\(\s*(.*?)\s*\)\s*$/))) {
         if (!match[1]) {
-          add(raw, "red", "task.wait() has frame/yield timing semantics; provide an explicit duration for the current timer mapping");
+          add(pad + "await get_tree().process_frame", "yellow",
+            "Approximation: yields until the next Godot process frame; Roblox task.wait() resumes on Roblox's scheduler");
         } else {
           add(pad + "await get_tree().create_timer(" + convertExpression(match[1]) + ").timeout", "yellow",
-            "Approximation: requires a Node script with SceneTree access; Godot timer scheduling is not identical to Roblox task.wait");
+            "Converted to a Godot one-shot timer. Yellow means timing/scheduling may differ from Roblox; requires a Node script with SceneTree access");
         }
         continue;
       }

@@ -17,8 +17,13 @@ The output refreshes on every input edit and also has a Translate now button. Gr
 - `~=` → `!=`, `nil` → `null`, and `..` → `+` outside quoted strings (yellow because semantics can differ).
 - Basic `function name(...)` declarations → `func name(...):` (yellow).
 - `task.wait(seconds)` → `await get_tree().create_timer(seconds).timeout` (yellow; approximate timer/yield behavior, and requires a Node script with SceneTree access).
+- `object:Destroy()` → `object.queue_free()` (yellow; only when the target variable is a Godot Node; Roblox destruction semantics are not identical).
 
 Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red. `game:Destroy()` is deliberately left red: Roblox `game` is the DataModel, which is not equivalent to Godot's SceneTree or an individual Node.
+
+## Documentation policy
+
+The translator targets **Godot 4.3** and uses the matching official 4.3 documentation as its primary GDScript reference. Each new conversion rule must have a source link, a stated compatibility condition, a confidence color, and a test. Community tutorials may suggest patterns, but official Godot class and language references take priority. A documented Godot method is not automatically a safe Roblox equivalent: mappings remain yellow when runtime semantics or object types differ. See [the translator reference and mapping policy](../docs/GODOT_TRANSLATOR_REFERENCE.md).
 
 This is not a full Luau parser, GDScript compiler, or complete translator. Green means syntax mapping only, not that the complete script has been tested. The repository's unofficial compatibility/API documentation is the reference; it does not justify inventing missing mappings.
 

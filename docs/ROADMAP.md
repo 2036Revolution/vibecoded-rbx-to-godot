@@ -58,6 +58,17 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [ ] Performance profiling for large models.
 - [ ] Windows and Linux builds.
 
+## Phase 7 — Browser-based model preview
+- [x] Decide on a thin browser client backed by the same compatibility core.
+- [x] Document a self-hostable preview-service architecture and resource/safety policy.
+- [ ] Build the browser upload and import-progress interface.
+- [ ] Implement a self-hostable runtime service for model imports.
+- [ ] Connect RBXM/RBXMX parsing to the preview service.
+- [ ] Display the Roblox-style Instance hierarchy and properties in the browser.
+- [ ] Render supported Parts and basic geometry in a browser 3D viewport.
+- [ ] Add preview-session cleanup and configurable resource budgets.
+- [ ] Add end-to-end tests for upload, parsing, inspection, and rendering.
+
 ## Out of scope initially
 - Full-place RBXL / RBXLX loading.
 - Automatic Luau-to-GDScript translation.

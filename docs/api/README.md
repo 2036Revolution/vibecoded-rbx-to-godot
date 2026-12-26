@@ -21,3 +21,7 @@ Each API page aims to document:
 5. Related APIs and the official source.
 
 **Compatibility status:** Unless a page explicitly links to a passing implementation test, treat its Godot section as a target specification, not proof of implementation.
+
+## GuiButton
+
+- [GuiButton.MouseButton1Click](GuiButton/MouseButton1Click.md) — mouse-only button click event, compared with Godot's Button.pressed signal.

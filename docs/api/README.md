@@ -21,6 +21,10 @@ The pages do not use ADHD or advanced labels. Both sections are available to eve
 
 **Compatibility status:** Unless a page explicitly links to a passing implementation test, treat its Godot section as a target specification, not proof of implementation.
 
+## MeshPart
+
+- [MeshPart](MeshPart.md) — custom mesh geometry, textures, collision fidelity, skinning, asset loading, and Godot representation requirements.
+
 ## GuiButton
 
 - [GuiButton.MouseButton1Click](GuiButton/MouseButton1Click.md) — mouse-only button click event, compared with Godot's Button.pressed signal.

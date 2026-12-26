@@ -15,7 +15,9 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 function cleanName(value) {
-  return basename(String(value || "model.rbxm").replace(/[\r\n"]/g, "_")).slice(0, 180) || "model.rbxm";
+  let decoded = String(value || "model.rbxm");
+  try { decoded = decodeURIComponent(decoded); } catch { /* retain the literal header value */ }
+  return basename(decoded.replace(/[\r\n"]/g, "_")).slice(0, 180) || "model.rbxm";
 }
 async function readBody(req) {
   const chunks = [];
@@ -45,7 +47,7 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://" + (req.headers.host || "localhost"));
     if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true, service: "rbx-godot-web-preview", parser: "rbxm-parser@1.1.4" });
     if (req.method === "POST" && url.pathname === "/api/import") {
-      const filename = cleanName(decodeURIComponent(String(req.headers["x-file-name"] || "model.rbxm")));
+      const filename = cleanName(req.headers["x-file-name"]);
       if (extname(filename).toLowerCase() !== ".rbxm") return json(res, 415, { error: "This first parser milestone accepts binary .rbxm files only. .rbxmx support is not implemented yet." });
       if (String(req.headers["content-type"] || "").split(";")[0].trim() !== "application/octet-stream") return json(res, 415, { error: "Send the model as application/octet-stream." });
       if (Number(req.headers["content-length"] || 0) > MAX_UPLOAD_BYTES) return json(res, 413, { error: "Upload exceeds configured byte limit." });

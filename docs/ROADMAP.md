@@ -13,15 +13,15 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [x] Add native GDExtension source for an embedded Luau VM.
 - [x] Add a macOS build script and CMake dependency setup.
 - [x] Add a smoke test for execution, print capture, syntax errors, and runtime errors.
-- [ ] Build the native extension on macOS Apple Silicon.
-- [ ] Run the Luau smoke test in Godot and fix any build/runtime issues.
+- [x] Build the native extension on macOS arm64 in GitHub Actions.
+- [x] Load the extension in headless Godot 4.3 and pass the Luau smoke test.
 - [ ] Define script lifecycle, scheduling, memory limits, and instruction/time budgets.
 - [ ] Add a safe yielding/resume scheduler.
 
 ## Phase 2 — Roblox DataModel
 - [x] Add an initial engine-independent Instance/DataModel skeleton.
 - [x] Add a smoke test for hierarchy, lookup, properties, attributes, and basic services.
-- [ ] Run the DataModel smoke test in Godot and fix any engine/parser errors.
+- [x] Run the DataModel smoke test in headless Godot CI.
 - [ ] Expand class inheritance and Roblox-compatible property behavior.
 - [ ] Implement core Instance lookup and traversal methods to Roblox behavior.
 - [ ] Implement Roblox-compatible signals and connections.

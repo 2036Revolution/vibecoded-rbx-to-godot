@@ -70,6 +70,10 @@ See [the detailed native build guide](docs/LUAU_NATIVE_BUILD.md).
 
 For the language/API compatibility target and implementation status, see the [Roblox Luau → Godot compatibility specification](docs/ROBLOX_LUAU_GODOT_COMPATIBILITY.md).
 
+## Convert unions to 3D files
+
+`scripts/convert_unions.gd` rebuilds each union in a `.rbxm` from its pieces and negatives and saves it as a `.glb`. It needs Godot 4.4 or newer. See [the union guide](docs/UNIONS.md).
+
 ## Planned compatibility layers
 
 1. **Roblox DataModel** — an engine-independent representation of Instances, properties, parent/child relationships, attributes, and references.

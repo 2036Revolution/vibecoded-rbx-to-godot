@@ -74,7 +74,7 @@ godot --headless --path . --script res://tests/luau_extension_smoke_test.gd
 
 See [the detailed native build guide](docs/LUAU_NATIVE_BUILD.md).
 
-For the language/API compatibility target and implementation status, see the [Roblox Luau → Godot compatibility specification](docs/ROBLOX_LUAU_GODOT_COMPATIBILITY.md). For method-by-method reference pages with Luau examples and Godot compatibility requirements, see the [Roblox API Reference Wiki](docs/api/README.md).
+For the language/API compatibility target and implementation status, see the [Roblox Luau → Godot compatibility specification](docs/ROBLOX_LUAU_GODOT_COMPATIBILITY.md). For method-by-method reference pages with Luau examples and Godot compatibility requirements, see the [Roblox API Reference Wiki](docs/api/README.md). For an optional, approximate AI-assisted Roblox Luau → GDScript conversion prompt, see [the conversion prompt](docs/prompts/ROBLOX_TO_GDSCRIPT_CONVERTER.md).
 
 ## Planned compatibility layers
 

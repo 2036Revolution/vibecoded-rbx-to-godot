@@ -1,5 +1,5 @@
-import * as THREE from "/three.module.js";
-import { buildPreviewGeometry } from "/preview-geometry.mjs";
+import * as THREE from "./three.module.js";
+import { buildPreviewGeometry } from "./preview-geometry.mjs";
 
 let activeCleanup = null;
 

@@ -36,6 +36,7 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 - [ ] Implement transform, coordinate-system conversion, collision, raycasts, overlap queries, and physical properties.
 - [ ] Implement assemblies, joints, Weld/WeldConstraint, Motor6D, constraints, and related physics behavior.
 - [ ] Connect the DataModel to Godot's rendering and physics backend through adapters without replacing Roblox class identity.
+- [ ] Use the [Instance → Godot mapping reference](INSTANCE_GODOT_MAPPING.md) to implement and test class/property adapters; keep candidate mappings marked unverified until behavior tests pass.
 - [ ] Add tests for properties, parenting, lifecycle, transforms, collision, joints, constraints, and physics behavior.
 
 **Phase 2 exit gate:** Instances and their core physical behavior work independently and can be manipulated through a tested native/Godot bridge. Merely parsing or displaying model hierarchy does not satisfy this gate.
@@ -75,4 +76,4 @@ These tasks support the three phases but do not change their order:
 
 **Phase 1 is in progress, not complete.** The current native Luau integration is a single-chunk proof of concept. It does not yet provide persistent sessions or full Luau compatibility. Phase 2 has preliminary DataModel scaffolding, and the browser preview can inspect basic RBXM/RBXMX content, but those foundations do not mean Phase 2 is complete. Phase 3 has not begun as a full implementation phase.
 
-See [the detailed Luau and Roblox compatibility specification](ROBLOX_LUAU_GODOT_COMPATIBILITY.md) and [the native Luau integration decision](LUAU_INTEGRATION.md).
+See [the detailed Luau and Roblox compatibility specification](ROBLOX_LUAU_GODOT_COMPATIBILITY.md), [the Instance → Godot mapping reference](INSTANCE_GODOT_MAPPING.md), and [the native Luau integration decision](LUAU_INTEGRATION.md).

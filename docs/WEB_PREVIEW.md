@@ -19,7 +19,7 @@ The current native Luau GDExtension is a desktop/server native library. It canno
 
 ## Implemented first milestone (binary RBXM inspection)
 
-The `web-preview/` directory now contains a self-hostable Node.js service, a browser upload page with progress, an Instance tree, a stored-property inspector, a Three.js viewport for basic Part boxes, and an adapter around the MIT-licensed `rbxm-parser@1.1.4` package. The service accepts binary `.rbxm` uploads only. It does not execute scripts. Automated tests cover model serialization and a generated RBXM parser round-trip; the GitHub Actions workflow is responsible for validating the dependency and tests.
+The `web-preview/` directory now contains a self-hostable Node.js service, a browser upload page with progress, an Instance tree, a stored-property inspector, a Three.js viewport for basic Part boxes, and an adapter around the MIT-licensed `rbxm-parser@1.1.4` package. The service accepts binary `.rbxm` and XML `.rbxmx` uploads. It does not execute scripts. Automated tests cover model serialization and a generated RBXM parser round-trip; the GitHub Actions workflow is responsible for validating the dependency and tests.
 
 The service currently parses in its own Node.js process and has configurable upload and Instance-count limits. It is intended for local/trusted self-hosting, not direct public exposure. Add process isolation, authentication, rate limiting, parser hardening, and a TLS reverse proxy before exposing it to untrusted users.
 
@@ -53,9 +53,9 @@ The runtime service must be separable from the browser client and documented for
 
 ## Current blockers
 
-- Binary RBXM parsing and browser hierarchy/property inspection are implemented. RBXMX/XML parsing is not implemented.
+- Binary RBXM and XML RBXMX parsing, browser hierarchy/property inspection, and a basic Part-box viewport are implemented.
 - The DataModel and Luau native extension are still early foundations.
 - Godot backend adapters for Parts and model rendering do not exist yet; the browser viewport is a preview-only renderer.
 - The current native extension has only had a native compile verified; Godot load and smoke-test CI is still pending.
 
-The binary RBXM inspection preview and basic Part-box viewport are implemented, with automated parser round-trip and HTTP upload tests. The renderer is intentionally approximate: MeshParts, wedges, and unions are boxes, not their true geometry. RBXMX/XML, asset resolution, script execution, and the Godot bridge remain pending.
+The binary RBXM inspection preview and basic Part-box viewport are implemented, with automated parser round-trip and HTTP upload tests. The renderer is intentionally approximate: MeshParts, wedges, and unions are boxes, not their true geometry. Asset resolution, accurate MeshPart/CSG geometry, script execution, and the Godot bridge remain pending.

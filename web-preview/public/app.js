@@ -70,7 +70,8 @@ function showModel(data) {
 }
 fileInput.addEventListener("change", () => {
   const file = fileInput.files?.[0]; if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".rbxm")) { setMessage("Only binary .rbxm files are supported in this milestone.", true); fileInput.value = ""; return; }
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (!["rbxm", "rbxmx"].includes(extension)) { setMessage("Choose an .rbxm or .rbxmx model file.", true); fileInput.value = ""; return; }
   progressWrap.hidden = false; progress.value = 0; progressLabel.textContent = "Uploading…";
   setMessage("Preparing " + file.name + "…"); summary.hidden = true; workspace.hidden = true;
   const xhr = new XMLHttpRequest(); xhr.open("POST", "/api/import"); xhr.setRequestHeader("Content-Type", "application/octet-stream"); xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));

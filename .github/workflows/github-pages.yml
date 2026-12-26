@@ -51,6 +51,7 @@ jobs:
           test -s dist/translator.html
           test -s dist/translator.js
           node --check dist/translator.js
+          node --test tests/translator.test.mjs
           test -s dist/app.bundle.js
           test -s dist/vendor/rbxBinaryParser.js
           node --check dist/app.bundle.js

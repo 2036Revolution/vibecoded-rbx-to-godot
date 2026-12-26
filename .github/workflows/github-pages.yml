@@ -30,7 +30,7 @@ jobs:
           node-version: 22
       - name: Install preview dependencies
         working-directory: web-preview
-        run: npm ci
+        run: npm install
       - name: Assemble static browser app
         working-directory: web-preview
         shell: bash

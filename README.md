@@ -26,7 +26,7 @@ This project aims to run Roblox-style instances and Luau scripts inside Godot wh
 
 ## Current status
 
-The initial DataModel scaffold is committed. A first native GDExtension implementation has now been added under `native/`. It embeds the official Luau compiler and VM, exposes a `LuauRuntime` class to Godot, captures `print()`, and returns syntax/runtime errors. The native code is **not yet built or tested**; do not treat it as a working runtime until the macOS build and smoke test pass.
+The initial DataModel scaffold is committed. A first native GDExtension implementation has now been added under `native/`. It embeds the official Luau compiler and VM, exposes a `LuauRuntime` class to Godot, captures `print()`, and returns syntax/runtime errors. The native extension has been built, loaded by headless Godot 4.3, and passed its Luau smoke test in GitHub Actions on a macOS arm64 runner. The separate DataModel smoke test is now included in CI as an additional validation step.
 
 This is only a VM proof of concept. It does not yet expose Roblox globals such as `game`, `workspace`, or `script`, nor Roblox services, Instance bindings, task scheduling, or asset loading.
 

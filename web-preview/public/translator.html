@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Luau → GDScript Translator</title>
+<style>
+:root{color-scheme:dark;--bg:#10141c;--panel:#191f2b;--line:#2c3545;--text:#edf2fa;--muted:#9aa8ba;--green:#55d69a;--yellow:#f2c66d;--red:#ff7777;--blue:#8bb8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,main{max-width:1200px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.13em;margin:0 0 5px}h1{font-size:clamp(24px,4vw,34px);margin:0}h2{font-size:17px;margin:0 0 12px}.back{color:var(--blue);text-decoration:none}
+.intro{color:var(--muted);max-width:850px;margin:18px 0 22px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+button{border:1px solid var(--line);background:#263246;color:var(--text);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}button.primary{background:#285eaa;border-color:#3978ce}button:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.panel-head small{color:var(--muted)}
+textarea{display:block;width:100%;min-height:360px;resize:vertical;background:#0c1017;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:13px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.output{min-height:360px;max-height:650px;overflow:auto;background:#0c1017;border:1px solid var(--line);border-radius:8px;padding:10px 0;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.line{display:grid;grid-template-columns:42px minmax(0,1fr);padding:0 12px;white-space:pre;min-height:21px}.number{color:#65748a;text-align:right;padding-right:12px;user-select:none}.line.green .code{color:var(--green)}.line.yellow .code{color:var(--yellow)}.line.red .code{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:15px;color:var(--muted);font-size:13px;margin:15px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.green-dot{background:var(--green)}.yellow-dot{background:var(--yellow)}.red-dot{background:var(--red)}
+#summary{color:var(--muted);font-size:13px;margin-top:10px}.notice{margin-top:22px;padding:14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:13px}.notice strong{color:var(--text)}
+@media(max-width:760px){.editor-grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}textarea,.output{min-height:260px}}
+</style>
+<script defer src="./translator.js"></script>
+</head>
+<body>
+<header><div><p class="eyebrow">VIBECODED RBX TO GODOT</p><h1>Luau → GDScript Translator</h1></div><a class="back" href="./index.html">← Model Preview</a></header>
+<main>
+<p class="intro">A small, offline translator for a limited set of documented, direct syntax equivalents. It does not use AI, send code anywhere, fix code, or guess missing APIs.</p>
+<div class="toolbar"><button class="primary" id="translate">Translate</button><button id="copy">Copy output</button><button id="clear">Clear</button></div>
+<div class="editor-grid">
+<section class="panel"><div class="panel-head"><h2>Roblox Luau input</h2><small>Original stays unchanged</small></div><textarea id="source" spellcheck="false" aria-label="Roblox Luau source">while true do
+    print("Hello")
+    task.wait(1)
+end</textarea></section>
+<section class="panel"><div class="panel-head"><h2>Godot GDScript output</h2><small>Line-by-line status</small></div><div id="output" class="output" aria-live="polite"></div><div id="summary"></div></section>
+</div>
+<div class="legend"><span><i class="dot green-dot"></i>Green: direct syntax equivalent</span><span><i class="dot yellow-dot"></i>Yellow: approximate syntax mapping</span><span><i class="dot red-dot"></i>Red: unchanged / not translated</span></div>
+<div class="notice"><strong>Important:</strong> This is deliberately conservative, not a complete Luau parser. Unsupported lines are copied unchanged and marked red. A red line may not be valid GDScript. Review every result before using it. The reference is this repository's unofficial compatibility documentation and API notes; the translator does not claim full Roblox compatibility.</div>
+</main>
+</body></html>

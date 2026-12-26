@@ -112,4 +112,4 @@ The project code is intended to use the MIT License. Third-party dependencies an
 
 ## Browser-based model preview
 
-A browser preview is planned as a testing interface for uploaded RBXM/RBXMX models. It will use a self-hostable runtime service backed by this project's compatibility core, with an Instance tree, property inspection, diagnostics, and a 3D viewport as support is implemented. It is not functional yet: the model parser, preview service, and browser renderer are still pending. See [the web preview architecture](docs/WEB_PREVIEW.md) and [the roadmap](docs/ROADMAP.md).
+The first self-hostable browser preview milestone is now in `web-preview/`: upload a binary `.rbxm`, parse it with the MIT-licensed `rbxm-parser`, and inspect its Instance tree and stored properties. Run it with Node.js 20+ using `cd web-preview && npm install && npm start`, then open `http://127.0.0.1:8787`. This is not a full 3D preview yet. `.rbxmx` XML parsing, rendering, asset resolution, and the Godot runtime bridge remain future work. See [the web preview guide](web-preview/README.md), [architecture](docs/WEB_PREVIEW.md), and [roadmap](docs/ROADMAP.md).

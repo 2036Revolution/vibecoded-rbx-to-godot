@@ -1,0 +1,55 @@
+# Web Preview Architecture
+
+## Goal
+
+Provide a browser-based testing surface for this project's Roblox-compatible runtime. A user uploads an RBXM or RBXMX model and can inspect its Roblox-style Instance hierarchy and, as support is implemented, view and interact with it in a 3D preview.
+
+This is a preview/testing interface for this project, not a second independent Roblox converter.
+
+## Architecture decision
+
+Use a thin browser client backed by the same project-owned compatibility core.
+
+- **Browser client:** upload controls, import progress, Instance tree, property/diagnostic panels, and a 3D viewport.
+- **Runtime service:** a self-hostable service that receives an uploaded model, validates it, invokes the project's importer/runtime, and returns structured preview data or a preview session.
+- **Compatibility core:** remains in this repository. Import rules, Roblox class/property handling, Luau behavior, and Godot adapters must not be reimplemented independently in JavaScript.
+- **Deployment:** keep the service self-hostable. A hosted public instance can be added later, but the project must not depend on one provider.
+
+The current native Luau GDExtension is a desktop/server native library. It cannot simply be loaded by an ordinary browser page. Do not ship the macOS dylib to the browser or pretend it is a WebAssembly build. If a browser-native runtime is evaluated later, it must be built deliberately for WebAssembly and share the same tested source and semantics where practical.
+
+## First usable milestone
+
+1. Accept RBXM and RBXMX files in the browser.
+2. Upload them to the runtime service with progress and clear errors.
+3. Parse the model and preserve class names, hierarchy, properties, attributes, and references.
+4. Display the Instance tree and selected object's properties.
+5. Render the supported subset of Parts and basic geometry in a 3D viewport.
+6. List unsupported classes and properties rather than silently dropping them.
+
+The first milestone is an inspection preview, not full Roblox compatibility. Script execution, networking, physics parity, and complete asset dependency resolution are later work.
+
+## Resource and safety policy
+
+"Unrestricted" should mean avoiding arbitrary tiny browser-only limits, not promising infinite resources.
+
+- Process large models on the service rather than requiring the browser to hold every asset and decoded texture at once.
+- Stream import progress and preview data; load geometry and textures progressively.
+- Keep the Instance tree usable without loading every texture.
+- Allow the viewer to unload and release a preview session.
+- Enforce configurable per-session memory, CPU, upload-size, and execution budgets on hosted deployments. Self-hosters may tune these limits to their hardware.
+- Never execute uploaded Luau automatically. Scripts remain disabled during import and inspection.
+- Before any user-controlled Luau execution is enabled, implement instruction/time and memory limits, capability restrictions, isolation, and explicit user consent.
+- Do not bypass Roblox permissions or fetch private or restricted assets.
+
+## Hosting and portability
+
+The runtime service must be separable from the browser client and documented for self-hosting. Avoid making the initial design depend on a paid hosting provider, a specific database, or a permanent public endpoint. A hosted demo can be deployed after the import pipeline and security model are real.
+
+## Current blockers
+
+- The RBXM/RBXMX parser has not been integrated.
+- The DataModel and Luau native extension are still early foundations.
+- Godot backend adapters for Parts and model rendering do not exist yet.
+- The current native extension has only had a native compile verified; Godot load and smoke-test CI is still pending.
+
+Do not advertise the web preview as functional until upload, parsing, tree inspection, and at least basic 3D rendering pass automated tests.

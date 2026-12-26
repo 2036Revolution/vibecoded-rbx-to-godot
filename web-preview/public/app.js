@@ -40,25 +40,71 @@ function selectInstance(id) {
 }
 function buildTree() {
   const byId = new Map(model.instances.map(item => [item.id, item]));
-  function branch(id, depth = 0) {
-    const item = byId.get(id); if (!item) return null;
-    const wrapper = document.createElement("div"); wrapper.className = "tree-item"; wrapper.style.setProperty("--depth", String(depth));
-    const button = document.createElement("button"); button.type = "button"; button.className = "tree-node"; button.dataset.id = item.id; button.setAttribute("role", "treeitem"); button.setAttribute("aria-selected", "false");
-    const icon = document.createElement("span"); icon.className = "node-icon"; icon.textContent = item.childIds.length ? "▾" : "•";
-    const label = document.createElement("span"); label.className = "node-label"; label.textContent = item.name || item.className;
-    const type = document.createElement("span"); type.className = "node-type"; type.textContent = item.className;
-    button.append(icon, label, type); button.addEventListener("click", () => selectInstance(item.id)); wrapper.append(button);
-    if (item.childIds.length) {
-      const children = document.createElement("div"); children.className = "tree-children";
-      for (const childId of item.childIds) { const child = branch(childId, depth + 1); if (child) children.append(child); }
-      wrapper.append(children);
-      button.addEventListener("dblclick", () => { children.hidden = !children.hidden; icon.textContent = children.hidden ? "▸" : "▾"; });
-    }
+  function makeBranch(id, depth = 0) {
+    const item = byId.get(id);
+    if (!item) return null;
+    const wrapper = document.createElement("div");
+    wrapper.className = "tree-item";
+    wrapper.style.setProperty("--depth", String(depth));
+
+    const row = document.createElement("div");
+    row.className = "tree-row";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "tree-toggle";
+    toggle.textContent = item.childIds.length ? "▸" : "·";
+    toggle.disabled = item.childIds.length === 0;
+    toggle.setAttribute("aria-label", item.childIds.length ? "Expand children" : "No children");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tree-node";
+    button.dataset.id = item.id;
+    button.setAttribute("role", "treeitem");
+    button.setAttribute("aria-selected", "false");
+    const label = document.createElement("span");
+    label.className = "node-label";
+    label.textContent = item.name || item.className;
+    const type = document.createElement("span");
+    type.className = "node-type";
+    type.textContent = item.className;
+    button.append(label, type);
+    button.addEventListener("click", () => selectInstance(item.id));
+    row.append(toggle, button);
+    wrapper.append(row);
+
+    const children = document.createElement("div");
+    children.className = "tree-children";
+    children.hidden = true;
+    let childrenBuilt = false;
+    toggle.addEventListener("click", () => {
+      if (children.hidden) {
+        if (!childrenBuilt) {
+          for (const childId of item.childIds) {
+            const child = makeBranch(childId, depth + 1);
+            if (child) children.append(child);
+          }
+          childrenBuilt = true;
+        }
+        children.hidden = false;
+        toggle.textContent = "▾";
+        toggle.setAttribute("aria-expanded", "true");
+      } else {
+        children.hidden = true;
+        toggle.textContent = "▸";
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+    wrapper.append(children);
     return wrapper;
   }
+
   tree.replaceChildren();
-  for (const id of model.rootIds) { const node = branch(id); if (node) tree.append(node); }
-  document.querySelector("#tree-count").textContent = String(model.instanceCount);
+  for (const id of model.rootIds) {
+    const node = makeBranch(id);
+    if (node) tree.append(node);
+  }
+  document.querySelector("#tree-count").textContent = model.instanceCount.toLocaleString();
   if (model.rootIds.length) selectInstance(model.rootIds[0]);
 }
 function showModel(data) {

@@ -52,7 +52,7 @@ export function show3DPreview(canvas, model) {
     );
     buckets.get(opacity).push({
       matrix,
-      color: new THREE.Color(part.color.R, part.color.G, part.color.B)
+      color: new THREE.Color().setRGB(part.color.R, part.color.G, part.color.B, THREE.SRGBColorSpace)
     });
   }
 

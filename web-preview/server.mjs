@@ -37,7 +37,6 @@ async function staticFile(pathname, res) {
     "/viewport.js": { url: new URL("viewport.js", WEB_ROOT), type: "text/javascript; charset=utf-8" },
     "/preview-geometry.mjs": { url: new URL("../src/preview-geometry.mjs", import.meta.url), type: "text/javascript; charset=utf-8" },
     "/three.module.js": { url: new URL("./node_modules/three/build/three.module.js", import.meta.url), type: "text/javascript; charset=utf-8" },
-    "/three.core.js": { url: new URL("./node_modules/three/build/three.core.js", import.meta.url), type: "text/javascript; charset=utf-8" }
   };
   const file = files[pathname];
   if (!file) return false;

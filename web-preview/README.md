@@ -6,7 +6,8 @@ This is the first browser-facing import milestone for the RBX to Godot project.
 
 - Upload binary Roblox `.rbxm` files.
 - Parse with the MIT-licensed `rbxm-parser` package (pinned to version 1.1.4).
-- Display the Instance hierarchy and stored property values.\n- Render basic Part boxes in an interactive Three.js viewport; MeshParts, wedges, and unions are approximate boxes.
+- Display the Instance hierarchy and stored property values.
+- Render basic Part boxes in an interactive Three.js viewport; MeshParts, wedges, and unions are approximate boxes.
 - Preserve Instance-reference properties as explicit preview references.
 - Show upload progress and parser errors.
 - Never execute uploaded Luau scripts.
@@ -60,4 +61,4 @@ Limits can be tuned by self-hosters, but unlimited uploads are unsafe. Malformed
 npm test
 ```
 
-Tests cover the preview serializer and a generated binary RBXM writer/parser round-trip. GitHub Actions runs these tests on pushes and pull requests.
+Tests cover model serialization, generated binary RBXM writer/parser round-trip, preview geometry extraction, and an HTTP end-to-end upload/import test. GitHub Actions runs these tests on pushes and pull requests. WebGL rendering is syntax-checked in CI but still needs a visual check in a real browser.

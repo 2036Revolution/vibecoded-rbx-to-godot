@@ -11,7 +11,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "rbxm-parser": "1.1.4"
+    "rbxm-parser": "1.1.4",
+    "three": "0.170.0"
   },
   "allowScripts": {
     "lz4@0.6.5": true

@@ -3,6 +3,7 @@ import { basename, extname } from "node:path";
 import { readFile } from "node:fs/promises";
 import { RobloxFile } from "rbxm-parser";
 import { serializeRobloxFile } from "./src/serialize-model.mjs";
+import { parseRbxmx } from "./src/parse-rbxmx.mjs";
 
 const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number.parseInt(process.env.PORT || "8787", 10);
@@ -55,19 +56,29 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true, service: "rbx-godot-web-preview", parser: "rbxm-parser@1.1.4" });
     if (req.method === "POST" && url.pathname === "/api/import") {
       const filename = cleanName(req.headers["x-file-name"]);
-      if (extname(filename).toLowerCase() !== ".rbxm") return json(res, 415, { error: "This first parser milestone accepts binary .rbxm files only. .rbxmx support is not implemented yet." });
+      const extension = extname(filename).toLowerCase();
+      if (![".rbxm", ".rbxmx"].includes(extension)) return json(res, 415, { error: "Only .rbxm and .rbxmx model files are supported." });
       if (String(req.headers["content-type"] || "").split(";")[0].trim() !== "application/octet-stream") return json(res, 415, { error: "Send the model as application/octet-stream." });
       if (Number(req.headers["content-length"] || 0) > MAX_UPLOAD_BYTES) return json(res, 413, { error: "Upload exceeds configured byte limit." });
       const bytes = await readBody(req);
-      if (bytes.length < 48) return json(res, 422, { error: "File is too small to be a valid RBXM model." });
-      let file;
-      try { file = RobloxFile.ReadFromBuffer(bytes); }
-      catch (error) {
-        console.error("RBXM parser rejected upload:", error);
-        return json(res, 422, { error: "Parser could not read this model. It may be damaged or use unsupported data." });
+      if (bytes.length === 0) return json(res, 422, { error: "The uploaded model file is empty." });
+      let model;
+      if (extension === ".rbxm") {
+        if (bytes.length < 48) return json(res, 422, { error: "File is too small to be a valid RBXM model." });
+        let file;
+        try { file = RobloxFile.ReadFromBuffer(bytes); }
+        catch (error) {
+          console.error("RBXM parser rejected upload:", error);
+          return json(res, 422, { error: "Parser could not read this model. It may be damaged or use unsupported data." });
+        }
+        if (!file) return json(res, 422, { error: "This is not a readable binary RBXM model." });
+        model = serializeRobloxFile(file, { maxInstances: MAX_INSTANCES });
+      } else {
+        let xml;
+        try { xml = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+        catch { return json(res, 422, { error: "RBXMX files must contain valid UTF-8 XML." }); }
+        model = parseRbxmx(xml, { maxInstances: MAX_INSTANCES });
       }
-      if (!file) return json(res, 422, { error: "This is not a readable binary RBXM model." });
-      const model = serializeRobloxFile(file, { maxInstances: MAX_INSTANCES });
       model.filename = filename;
       return json(res, 200, model);
     }

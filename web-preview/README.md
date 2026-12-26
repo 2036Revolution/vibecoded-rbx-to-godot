@@ -1,24 +1,32 @@
-# Web Preview Service
+# Web Preview
 
-This is the first browser-facing import milestone for the RBX to Godot project.
+The preview has two ways to run:
 
-## Current support
+- **GitHub Pages:** browser-only public viewer. No Node server, local install, upload server, or account required. The selected model stays in the browser.
+- **Self-hosted Node service:** retains the existing server-side parser and local upload API.
 
-- Upload binary Roblox `.rbxm` and XML `.rbxmx` files.
-- Parse binary files with the MIT-licensed `rbxm-parser` package (pinned to version 1.1.4) and XML files with `fast-xml-parser` (pinned to version 4.5.3).
-- Display the Instance hierarchy and stored property values with lazy branch expansion and paginated child lists.
-- Batch preview boxes using Three.js instanced meshes to reduce draw calls for large models.
-- Render basic Part boxes in an interactive Three.js viewport; MeshParts, wedges, and unions are approximate boxes.
-- Preserve Instance-reference properties as explicit preview references.
-- Show upload progress and parser errors.
-- Never execute uploaded Luau scripts.
+## GitHub Pages browser viewer
 
-Not supported yet: accurate MeshPart/CSG geometry, asset downloads, Luau execution, and full Roblox compatibility. The upstream RBXM parser handles binary files only; the project has a separate limited XML parser for RBXMX.
+After enabling GitHub Pages for this repository (Settings → Pages → Source: **GitHub Actions**), every push affecting `web-preview/` triggers deployment.
 
-## Requirements and setup
+Public URL: https://2036revolution.github.io/vibecoded-rbx-to-godot/
 
-- Node.js 22 LTS (the tested version; see `.nvmrc`).
-- Network access for the first dependency installation.
+The static build bundles the RBXMX XML parser and downloads the MIT-licensed browser RBXM decoder from the pinned upstream commit recorded in `THIRD_PARTY_NOTICES.md`. Three.js and all viewer files are served from the Pages site. Uploaded models are parsed in the visitor's browser and are not uploaded or stored by this project.
+
+Browser preview limits:
+- Maximum file size: 256 MiB.
+- Maximum normalized Instance count: 200,000 (binary decoder allocation occurs before this normalized-count check).
+- Browser memory and CPU remain practical limits; very large files can freeze or crash a tab.
+- Scripts are displayed as data only and are never executed.
+- Binary RBXM decoding uses an older upstream browser parser; some newer or uncommon property types may be omitted.
+- RBXMX parsing validates XML and rejects DTD/custom entity declarations.
+- MeshParts, wedges, and unions remain approximate boxes. Asset loading and complete Roblox rendering are not implemented.
+
+GitHub Pages is static hosting: there is no server-side upload API or persistent model storage. The file is processed locally in the browser.
+
+## Self-hosted Node service
+
+Requirements: Node.js 22 LTS and network access for the first dependency installation.
 
 From this directory:
 
@@ -40,7 +48,7 @@ The dependency build is separate from compiling the Godot extension, but it does
 
 The service binds to localhost by default. Do not expose it directly to the public internet. Before network exposure, add authentication, rate limiting, process isolation, TLS through a reverse proxy, and a deliberate upload policy.
 
-## Configuration
+## Node service configuration
 
 | Variable | Default | Meaning |
 |---|---:|---|
@@ -49,17 +57,6 @@ The service binds to localhost by default. Do not expose it directly to the publ
 | `MAX_UPLOAD_BYTES` | `268435456` | Maximum uploaded file size (256 MiB) |
 | `MAX_INSTANCES` | `200000` | Maximum number of Instances serialized |
 
-Limits can be tuned by self-hosters, but unlimited uploads are unsafe. Malformed compressed files and large models can exhaust memory or CPU. The parser currently runs in the service process; only import models from trusted sources until parser hardening and process isolation are added.
-
-## API
-
-- `GET /health` — service status.
-- `POST /api/import` — raw binary file body with `Content-Type: application/octet-stream` and `X-File-Name: model.rbxm`. Returns JSON containing roots, Instances, properties, metadata, and warnings.
-
 ## Tests
 
-```sh
-npm test
-```
-
-Tests cover model serialization, generated binary RBXM writer/parser round-trip, preview geometry extraction, and an HTTP end-to-end upload/import test. GitHub Actions runs these tests on pushes and pull requests. WebGL rendering is syntax-checked in CI but still needs a visual check in a real browser.
+Run `npm test` from this directory. GitHub Actions tests the self-hosted service. The GitHub Pages workflow separately assembles the browser-only static site and deploys it.

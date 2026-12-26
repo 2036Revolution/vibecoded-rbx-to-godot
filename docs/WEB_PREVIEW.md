@@ -56,6 +56,6 @@ The runtime service must be separable from the browser client and documented for
 - Binary RBXM and XML RBXMX parsing, browser hierarchy/property inspection, and a basic Part-box viewport are implemented.
 - The DataModel and Luau native extension are still early foundations.
 - Godot backend adapters for Parts and model rendering do not exist yet; the browser viewport is a preview-only renderer.
-- The current native extension has only had a native compile verified; Godot load and smoke-test CI is still pending.
+- The native Luau GDExtension has compiled, loaded in headless Godot 4.3, and passed its Luau smoke test in GitHub Actions. The DataModel smoke test is being added to that CI workflow.
 
 The RBXM/RBXMX inspection preview and basic Part-box viewport are implemented, with automated binary parser round-trip, XML parser, and HTTP upload tests. The renderer is intentionally approximate: MeshParts, wedges, and unions are boxes, not their true geometry. Asset resolution, accurate MeshPart/CSG geometry, script execution, and the Godot bridge remain pending.

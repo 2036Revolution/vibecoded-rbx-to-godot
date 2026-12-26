@@ -57,8 +57,13 @@ function propertyValue(type, node, referents) {
     case "vector3":
     case "vector3int16":
       return vector3(node);
+    case "color3uint8": {
+      // Stored as one packed 0xAARRGGBB number, not as R/G/B elements.
+      const packed = Number.parseInt(raw, 10);
+      if (Number.isFinite(packed)) return { R: ((packed >>> 16) & 255) / 255, G: ((packed >>> 8) & 255) / 255, B: (packed & 255) / 255 };
+      return { R: numberOf(node?.R), G: numberOf(node?.G), B: numberOf(node?.B) };
+    }
     case "color3":
-    case "color3uint8":
       return { R: numberOf(node?.R), G: numberOf(node?.G), B: numberOf(node?.B) };
     case "coordinateframe":
     case "cframe":

@@ -1068,3 +1068,24 @@ This is a separate, aspirational goal, not a reasonable promise for a single doc
 | Date | Change |
 |---|---|
 | 2026-12-25 | Expanded with Luau language/runtime checklist, host-value design, persistent VM requirements, ModuleScript semantics, script lifecycle, scheduling, parallel execution, sandbox capabilities, engine API catalogue, serialization, DevForum research notes, source hierarchy, and measurable completion gates. |
+
+
+# 21. Project implementation phases
+
+The implementation order is fixed as three phases. The detailed feature catalog above is a target specification, not evidence that the listed behavior exists.
+
+## Phase 1 — Lua / Luau language runtime
+
+Complete the language and VM independently of Roblox engine APIs: pin the Luau version; implement persistent VM sessions; validate language syntax and semantics; cover standard libraries and built-ins; add type-analysis/tooling support; implement safe environments, memory and instruction/time limits, cancellation, diagnostics, and coroutine yield/resume; and maintain automated conformance tests. The current single-chunk VM proof of concept is only the starting point. Phase 1 is not complete until its exit gate in `docs/ROADMAP.md` is met.
+
+## Phase 2 — Instances and physics
+
+Implement the Roblox DataModel and Instance hierarchy, properties, lifecycle, references, Roblox datatypes, Parts/Models/Attachments, transforms, collision, raycasts, assemblies, joints, welds, and constraints. Bridge these objects to Godot while preserving Roblox class identity. This phase must be completed before the broader Roblox system layer is built.
+
+## Phase 3 — Roblox systems and tasks
+
+Implement Roblox globals, script classes and lifecycle, ModuleScript/`require()` behavior, signals, events, task scheduling, RunService, services, GUI/input, tools/characters, networking/remotes, persistence, audio, and other selected Roblox APIs on top of Phases 1 and 2.
+
+## Cross-cutting rule
+
+RBXM/RBXMX import, browser preview, rendering fidelity, asset loading, platform builds, security, and documentation support the three phases. They are not substitutes for completing any phase and do not create a fourth implementation phase. See the [implementation roadmap](ROADMAP.md) for checklists and exit gates.

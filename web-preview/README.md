@@ -27,6 +27,15 @@ npm start
 
 Open http://127.0.0.1:8787.
 
+On macOS, the upstream LZ4 native addon may need the active Xcode SDK path during installation:
+
+```sh
+export SDKROOT="$(xcrun --show-sdk-path)"
+npm install
+```
+
+The dependency build is separate from compiling the Godot extension, but it does require the Xcode Command Line Tools.
+
 The service binds to localhost by default. Do not expose it directly to the public internet. Before network exposure, add authentication, rate limiting, process isolation, TLS through a reverse proxy, and a deliberate upload policy.
 
 ## Configuration

@@ -67,6 +67,53 @@ It also avoids ambiguity when a child has the same name as a property. Property 
 
 Roblox documents that `FindFirstChild()` is slower than direct indexing and much slower than using a reference already stored in a variable. Avoid repeatedly searching in tight per-frame loops when a reference can be cached safely. Remember to handle the possibility that a cached Instance is later destroyed or removed.
 
+## Roblox Luau vs. Godot GDScript
+
+**Roblox Luau — direct child:**
+
+```lua
+local folder = workspace:FindFirstChild("Buildings")
+local house = folder and folder:FindFirstChild("House")
+```
+
+**Godot 4 GDScript — direct child:**
+
+```gdscript
+var folder := get_node_or_null("Buildings")
+var house: Node = null
+if folder:
+    house = folder.get_node_or_null("House")
+```
+
+**Roblox Luau — recursive search:**
+
+```lua
+local door = workspace:FindFirstChild("Door", true)
+```
+
+**Godot 4 GDScript — recursive exact-name search:**
+
+```gdscript
+func find_descendant_by_name(root: Node, target_name: String) -> Node:
+    for child in root.get_children():
+        if child.name == target_name:
+            return child
+        var found := find_descendant_by_name(child, target_name)
+        if found:
+            return found
+    return null
+
+var door := find_descendant_by_name(self, "Door")
+```
+
+| Roblox | Godot | Compatibility note |
+|---|---|---|
+| `FindFirstChild(name)` | `get_node_or_null(name)` for a known direct path | Godot uses NodePaths; Roblox searches child names. |
+| `FindFirstChild(name, true)` | Recursive traversal helper | Use exact-name comparison to avoid wildcard differences. |
+| Returns Luau `nil` if absent | Returns `null` if absent | Convert the result to Luau `nil` at the API boundary. |
+
+These are native Godot examples. The Roblox-facing method should search the Instance hierarchy and return an Instance wrapper, not expose a raw Godot Node.
+
 ## Godot compatibility requirements
 
 The compatibility layer should:

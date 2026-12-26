@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "rbxm-parser": "1.1.4",
-    "three": "0.170.0"
+    "three": "0.170.0",
+    "fast-xml-parser": "4.5.3"
   },
   "allowScripts": {
     "lz4@0.6.5": true

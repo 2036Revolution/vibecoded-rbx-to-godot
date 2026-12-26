@@ -6,6 +6,29 @@
 **Parameters:** None  
 **Returns:** No return value; this is an event signal.
 
+## Quick guide
+
+**Use it when:** You want to detect a completed left mouse-button click on a Roblox GUI button.
+
+**Roblox Luau:**
+```lua
+button.MouseButton1Click:Connect(function()
+    print("Clicked!")
+end)
+```
+
+**Godot 4:**
+```gdscript
+button.pressed.connect(_on_button_pressed)
+
+func _on_button_pressed() -> void:
+    print("Clicked!")
+```
+
+**Remember:** Roblox's `MouseButton1Click` is mouse-only. For mouse, touch, and gamepad activation in Roblox, use `Activated`. Godot's `pressed` is a general button-activation signal, so it is not an exact match.
+
+## Full guide
+
 ## What it does
 
 Fires when the user completes a left mouse-button click on a Roblox GUI button. The pointer must be inside the button when the mouse is pressed and must still be inside when the mouse is released. If the pointer leaves the button before release, this event does not fire.

@@ -101,7 +101,7 @@
             "Approximation: yields until the next Godot process frame; Roblox task.wait() resumes on Roblox's scheduler");
         } else {
           add(pad + "await get_tree().create_timer(" + convertExpression(match[1]) + ").timeout", "yellow",
-            "Converted to a Godot one-shot timer. Yellow means timing/scheduling may differ from Roblox; requires a Node script with SceneTree access");
+            "Converted to a Godot one-shot timer; this is not identical to Roblox task.wait because timing and scheduling may differ. Requires a Node script with SceneTree access");
         }
         continue;
       }

@@ -64,6 +64,33 @@ Do not use this pattern after calling `Destroy()`. A destroyed Instance cannot b
 - For destruction after a delay without yielding the current thread, Roblox provides `Debris:AddItem(instance, lifetime)`.
 - Roblox's `Destroying` event fires immediately before destruction or is deferred according to signal behavior. Event timing must be considered when reproducing it.
 
+## Roblox Luau vs. Godot GDScript
+
+**Roblox Luau:**
+
+```lua
+local part = workspace:FindFirstChild("TemporaryPart")
+if part then
+    part:Destroy()
+end
+```
+
+**Godot 4 GDScript (native Node example):**
+
+```gdscript
+var part := get_node_or_null("TemporaryPart")
+if part:
+    part.queue_free()
+```
+
+| Roblox | Godot | Compatibility note |
+|---|---|---|
+| `Instance:Destroy()` | `Node.queue_free()` | Queued deletion is not identical to Roblox destruction. |
+| Recursive Instance destruction | Node subtree deletion | The Godot scene subtree is freed with its parent. |
+| Destroyed Instance cannot be reparented | Freed Node is no longer usable | The Luau wrapper must safely track destroyed state. |
+
+The GDScript snippet is only the closest native Node-level illustration. The actual Roblox-compatible API should call the project's Instance/DataModel destruction layer, which must handle Parent locking, connections, notifications, stale Luau references, and correct deletion timing.
+
 ## Godot compatibility requirements
 
 The Godot runtime should reproduce the observable Roblox semantics rather than merely call `queue_free()` on a corresponding Node.

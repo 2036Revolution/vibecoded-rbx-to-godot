@@ -76,16 +76,28 @@ function buildTree() {
     const children = document.createElement("div");
     children.className = "tree-children";
     children.hidden = true;
-    let childrenBuilt = false;
+    let renderedChildren = 0;
+    function renderMoreChildren() {
+      const nextIds = item.childIds.slice(renderedChildren, renderedChildren + 200);
+      for (const childId of nextIds) {
+        const child = makeBranch(childId, depth + 1);
+        if (child) children.append(child);
+      }
+      renderedChildren += nextIds.length;
+      const previousMore = children.querySelector(".tree-load-more");
+      if (previousMore) previousMore.remove();
+      if (renderedChildren < item.childIds.length) {
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "tree-load-more";
+        more.textContent = "Load next 200 (" + (item.childIds.length - renderedChildren).toLocaleString() + " remaining)";
+        more.addEventListener("click", renderMoreChildren);
+        children.append(more);
+      }
+    }
     toggle.addEventListener("click", () => {
       if (children.hidden) {
-        if (!childrenBuilt) {
-          for (const childId of item.childIds) {
-            const child = makeBranch(childId, depth + 1);
-            if (child) children.append(child);
-          }
-          childrenBuilt = true;
-        }
+        if (renderedChildren === 0) renderMoreChildren();
         children.hidden = false;
         toggle.textContent = "▾";
         toggle.setAttribute("aria-expanded", "true");

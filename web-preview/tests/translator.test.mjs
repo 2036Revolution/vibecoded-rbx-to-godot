@@ -82,3 +82,18 @@ test("does not map game:Destroy to queue_free", () => {
   assert.equal(result.code, "game:Destroy()");
   assert.equal(result.lines[0].status, "red");
 });
+
+
+test("maps task.wait() without a duration to a next-process-frame yield", () => {
+  const result = translate("task.wait()");
+  assert.equal(result.code, "await get_tree().process_frame");
+  assert.equal(result.lines[0].status, "yellow");
+  assert.match(result.lines[0].note, /next Godot process frame/);
+});
+
+test("maps task.wait with a duration as a supported approximate timer, not an unsupported API", () => {
+  const result = translate("task.wait(5)");
+  assert.equal(result.code, "await get_tree().create_timer(5).timeout");
+  assert.notEqual(result.lines[0].status, "red");
+  assert.match(result.lines[0].note, /one-shot timer/);
+});

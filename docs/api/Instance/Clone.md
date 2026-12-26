@@ -6,6 +6,33 @@
 **Parameters:** None  
 **Returns:** A copy of the Instance, or `nil` if the root Instance is not Archivable.
 
+## Quick guide
+
+**Use it when:** You want to make a copy of an object or model.
+
+**Roblox Luau:**
+```lua
+local original = workspace:FindFirstChild("Tree")
+if original then
+    local copy = original:Clone()
+    if copy then
+        copy.Parent = workspace
+    end
+end
+```
+
+**Godot 4:**
+```gdscript
+var original := get_node_or_null("Tree")
+if original:
+    var copy := original.duplicate()
+    add_child(copy)
+```
+
+**Remember:** Roblox checks `Archivable`. The clone starts without a Parent. Godot's `duplicate()` does not automatically reproduce all Roblox clone rules.
+
+## Full guide
+
 ## What it does
 
 `Clone()` creates a copy of an Instance and its descendants. Instances whose `Archivable` property is false are excluded from the copy. The returned root copy has `Parent = nil`; it is not automatically inserted into Workspace or another container.

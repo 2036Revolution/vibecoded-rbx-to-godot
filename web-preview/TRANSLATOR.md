@@ -1,14 +1,20 @@
 # Luau → GDScript Translator
 
-A small, offline, browser-based experiment. Open `index.html` in a browser, or visit the GitHub Pages site and choose **Luau → GDScript Translator**.
+This is an offline, deterministic browser tool. It has no AI/API dependency and does not upload source code.
 
-- No AI API, account, API key, or network request is used by the translator.
-- Input stays in the browser and is not uploaded.
-- The original input is never modified.
-- Green lines are direct syntax mappings; yellow lines are approximate; red lines are copied unchanged because no explicit mapping is defined.
-- The translator is intentionally limited and is not a complete Luau parser or a reliable compiler.
-- The repository's compatibility and API documentation are the reference, but only explicitly coded rules are applied. Documentation does not cause the tool to invent an implementation.
+## Live behavior
 
-Currently recognized patterns include simple `while ... do`, `if ... then`, `elseif ... then`, `else`, `end`, basic function declarations, local variable declarations, comments, and a few simple statements. Unsupported Roblox APIs such as `task.wait`, `game`, `workspace`, and `Instance` are left unchanged and marked red.
+The output refreshes on every input edit and also has a Translate now button. Green means direct syntax or already-valid-looking GDScript; yellow means an approximate conversion; red means the line is deliberately left unchanged. Hover a line for its validation note.
 
-Review every output line. A red line may not be valid GDScript.
+## Current explicit rules
+
+- `while condition do` / `end` → GDScript `while condition:` and indentation.
+- `if condition then`, `elseif`, `else`, `end` → GDScript conditional blocks.
+- `local name = value` → `var name = value` (yellow because scope/type inference can differ).
+- Lua `--` comments → GDScript `#` comments.
+- `~=` → `!=`, `nil` → `null`, and `..` → `+` outside quoted strings (yellow because semantics can differ).
+- Basic `function name(...)` declarations → `func name(...):` (yellow).
+
+Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `task.wait`, `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red.
+
+This is not a full Luau parser, GDScript compiler, or complete translator. Green means syntax mapping only, not that the complete script has been tested. The repository's unofficial compatibility/API documentation is the reference; it does not justify inventing missing mappings.

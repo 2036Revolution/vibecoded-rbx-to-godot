@@ -61,13 +61,15 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 ## Phase 7 — Browser-based model preview
 - [x] Decide on a thin browser client backed by the same compatibility core.
 - [x] Document a self-hostable preview-service architecture and resource/safety policy.
-- [ ] Build the browser upload and import-progress interface.
-- [ ] Implement a self-hostable runtime service for model imports.
-- [ ] Connect RBXM/RBXMX parsing to the preview service.
-- [ ] Display the Roblox-style Instance hierarchy and properties in the browser.
-- [x] Render basic Part boxes in an interactive browser 3D viewport.\n- [ ] Render accurate MeshPart, wedge, and CSG geometry.
+- [x] Build the browser upload and import-progress interface for binary RBXM.
+- [x] Implement a self-hostable Node.js runtime import service.
+- [x] Connect binary RBXM parsing to the preview service.
+- [ ] Add RBXMX/XML parsing.
+- [x] Display the Roblox-style Instance hierarchy and stored properties in the browser.
+- [x] Render basic Part boxes in an interactive browser 3D viewport.
+- [ ] Render accurate MeshPart, wedge, and CSG geometry.
 - [ ] Add preview-session cleanup and configurable resource budgets.
-- [ ] Add end-to-end tests for upload, parsing, inspection, and rendering.
+- [x] Add end-to-end tests for upload, parsing, and inspection; browser WebGL rendering remains a manual visual check.
 
 ## Out of scope initially
 - Full-place RBXL / RBXLX loading.

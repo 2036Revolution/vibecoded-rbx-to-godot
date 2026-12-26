@@ -16,10 +16,11 @@ The output refreshes on every input edit and also has a Translate now button. Gr
 - Lua `--` comments → GDScript `#` comments.
 - `~=` → `!=`, `nil` → `null`, and `..` → `+` outside quoted strings (yellow because semantics can differ).
 - Basic `function name(...)` declarations → `func name(...):` (yellow).
-- `task.wait(seconds)` → `await get_tree().create_timer(seconds).timeout` (yellow; approximate timer/yield behavior, and requires a Node script with SceneTree access).
+- `task.wait(seconds)` → `await get_tree().create_timer(seconds).timeout` (yellow; supported approximate timer conversion; requires a Node script with SceneTree access).
+- `task.wait()` → `await get_tree().process_frame` (yellow; yields until the next process frame; scheduler behavior is approximate).
 - `object:Destroy()` → `object.queue_free()` (yellow; only when the target variable is a Godot Node; Roblox destruction semantics are not identical).
 
-Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red. `game:Destroy()` is deliberately left red: Roblox `game` is the DataModel, which is not equivalent to Godot's SceneTree or an individual Node.
+A yellow result means a usable conversion was found but has a stated limitation; it does not mean the source is incompatible. Red is reserved for constructs where this translator has no safe mapping. Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red. `game:Destroy()` is deliberately left red: Roblox `game` is the DataModel, which is not equivalent to Godot's SceneTree or an individual Node.
 
 ## Documentation policy
 

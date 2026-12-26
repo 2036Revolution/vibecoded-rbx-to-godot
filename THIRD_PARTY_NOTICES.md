@@ -25,4 +25,4 @@ Before importing any code, verify the exact upstream revision and license, prese
 - Keep Roblox-owned textures, meshes, fonts, sounds, animations, and other assets separate from this project's code license.
 - Do not claim affiliation with or endorsement by Roblox Corporation, Godot Foundation, or the listed projects.
 
-The `web-preview/` service depends on the published `rbxm-parser@1.1.4`, `three@0.170.0`, and `fast-xml-parser@4.5.3` npm packages at runtime. Their respective MIT licenses apply to those dependencies; installing the packages retrieves them from npm. No upstream parser source is copied into this repository, and no Roblox proprietary assets are included.
+The Node `web-preview/` service depends on the published `rbxm-parser@1.1.4`, `three@0.170.0`, and `fast-xml-parser@4.5.3` npm packages at runtime. The static GitHub Pages build uses the browser bundle of `rbxBinaryParser` from the pinned upstream commit above; its license is copied into the published artifact. The project does not include Roblox proprietary assets.

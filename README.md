@@ -25,7 +25,7 @@ This project aims to run Roblox-style instances and Luau scripts inside Godot wh
 ## Explicit non-goals for the initial scope
 
 - Full-place RBXL / RBXLX importing. Large place files are out of the initial scope.
-- Automatically translating Roblox Luau into GDScript.
+- Using Luau-to-GDScript translation as the engine's execution model; the optional experimental browser translator is separate from the runtime.
 - Claiming complete Roblox engine compatibility.
 - Bypassing Roblox permissions, private-asset restrictions, or authentication.
 - Bundling proprietary Roblox assets without permission.

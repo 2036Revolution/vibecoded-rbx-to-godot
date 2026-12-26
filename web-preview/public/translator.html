@@ -26,7 +26,7 @@ textarea{display:block;width:100%;min-height:360px;resize:vertical;background:#0
 <body>
 <header><div><p class="eyebrow">VIBECODED RBX TO GODOT</p><h1>Luau → GDScript Translator</h1></div><a class="back" href="./index.html">← Model Preview</a></header>
 <main>
-<p class="intro">Type or paste Luau; the output updates on every edit. This offline translator only applies explicit syntax mappings. It does not use AI, upload code, auto-fix, or guess missing Roblox APIs.</p>
+<p class="intro">Type or paste Luau; the output updates on every edit. This unofficial, experimental translator only applies explicit syntax mappings. It is not an official Roblox or Godot tool, and its results are not guaranteed to be correct, complete, or valid GDScript.</p>
 <div class="toolbar"><button class="primary" id="translate">Translate now</button><button id="copy">Copy output</button><button id="clear">Clear</button></div>
 <div class="editor-grid">
 <section class="panel"><div class="panel-head"><h2>Roblox Luau input</h2><small>Original stays unchanged</small></div><textarea id="source" spellcheck="false" aria-label="Roblox Luau source">while true do
@@ -36,6 +36,6 @@ end</textarea></section>
 <section class="panel"><div class="panel-head"><h2>Godot GDScript output</h2><small>Line-by-line validation</small></div><div id="output" class="output" aria-live="polite"></div><div id="summary"></div></section>
 </div>
 <div class="legend"><span><i class="dot green-dot"></i>Green: direct equivalent or already-valid GDScript syntax</span><span><i class="dot yellow-dot"></i>Yellow: approximate syntax conversion</span><span><i class="dot red-dot"></i>Red: unsupported / left unchanged</span></div>
-<div class="notice"><strong>Limitations:</strong> This is not a full Luau parser or a GDScript compiler. It currently handles basic while/if/elseif/else/end blocks, local declarations, comments, and selected expression operators. For loops, repeat/until, and unimplemented Roblox APIs remain unchanged and red. Hover a line to see its validation note. Review all output before use.</div>
+<div class="notice"><strong>Unofficial / experimental disclaimer:</strong> This translator is community-made and is not endorsed, certified, or maintained by Roblox or Godot. It is not 100% accurate or a legitimate replacement for either platform's official tools. Output may be incomplete, incorrect, or invalid GDScript. Always inspect, validate, and test translated code yourself; color status is not proof that code works.<br><br><strong>Limitations:</strong> This is not a full Luau parser or a GDScript compiler. It currently handles basic while/if/elseif/else/end blocks, local declarations, comments, and selected expression operators. For loops, repeat/until, and unimplemented Roblox APIs remain unchanged and red. Hover a line to see its validation note.</div>
 </main>
 </body></html>

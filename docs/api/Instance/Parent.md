@@ -45,6 +45,46 @@ This is different from calling `Destroy()`, which locks Parent and recursively d
 
 Roblox documents that a server-created object does not replicate to clients until it is parented to a replicated object. When creating an object and setting several properties, Roblox recommends setting Parent last so clients do not observe a partially configured object.
 
+## Roblox Luau vs. Godot GDScript
+
+**Roblox Luau — parent an object:**
+
+```lua
+local part = Instance.new("Part")
+part.Name = "ExamplePart"
+part.Parent = workspace
+```
+
+**Godot 4 GDScript — add a Node to the scene tree:**
+
+```gdscript
+var part := Node3D.new()
+part.name = "ExamplePart"
+get_tree().current_scene.add_child(part)
+```
+
+**Roblox Luau — temporarily unparent:**
+
+```lua
+part.Parent = nil
+```
+
+**Godot 4 GDScript — remove without freeing:**
+
+```gdscript
+var old_parent := part.get_parent()
+if old_parent:
+    old_parent.remove_child(part)
+```
+
+| Roblox | Godot | Compatibility note |
+|---|---|---|
+| Set `Instance.Parent` | `Node.add_child()` / `Node.reparent()` | Godot scene-tree operations are not a complete DataModel implementation. |
+| Set `Parent = nil` | `Node.remove_child()` | Removes the Node without freeing it. |
+| Instance hierarchy | Scene tree | The project should maintain an authoritative Roblox-style Instance hierarchy and synchronize the scene tree through an adapter. |
+
+The GDScript snippets illustrate native scene-tree operations. Scripts running in the Roblox compatibility environment should assign the Instance `Parent` property; the runtime should validate cycles and destroyed objects, update hierarchy signals, and keep networking/replication rules separate from local scene-tree parenting.
+
 ## Godot compatibility requirements
 
 The Godot DataModel should treat Parent as a first-class hierarchy relationship, not merely expose the Godot Node's parent directly.

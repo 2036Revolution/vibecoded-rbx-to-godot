@@ -65,17 +65,12 @@ The GDScript DataModel remains the initial source of truth until profiling or in
 - Keep script execution isolated from editor and host credentials.
 - Add only explicitly implemented Roblox globals and libraries; do not expose host APIs by default.
 
-## Build target
+## Current implementation status
 
-First prove a minimal extension on macOS Apple Silicon with the user's installed Godot version. The proof must:
-1. Load as a GDExtension in an unmodified Godot editor/runtime.
-2. Execute a simple Luau source string.
-3. Return a Luau syntax error cleanly.
-4. Return a runtime error cleanly.
-5. Run a small automated smoke test.
+The repository now contains a native `LuauRuntime` GDExtension implementation under `native/`. The root README reports that the extension was built and loaded by headless Godot 4.3 on a macOS arm64 GitHub Actions runner, with a Luau smoke test and a separate DataModel smoke test.
 
-Only after this proof should the project begin implementing Roblox globals, services, datatypes, or script lifecycle behavior.
+The current implementation is still a **single-chunk VM proof of concept**: `LuauRuntime.execute(source, chunk_name)` creates a fresh VM state, opens a restricted set of libraries, captures `print()`, compiles and executes one chunk, returns output/errors, and closes the state. It does not yet provide persistent script sessions, Roblox globals, Instance bindings, services, ModuleScript caching, a scheduler, or Roblox API compatibility.
 
-## Status
+The previous build gate has therefore been met for the minimal native VM proof of concept, but not for the Roblox scripting environment. The next gate is persistent VM/session ownership and a safe bridge to the project-owned DataModel.
 
-This is an architecture decision, not an implemented integration. No native extension or working Luau execution is claimed yet.
+See [ROBLOX_LUAU_GODOT_COMPATIBILITY.md](ROBLOX_LUAU_GODOT_COMPATIBILITY.md) for the detailed language/API compatibility specification, implementation audit, test requirements, and phased roadmap.

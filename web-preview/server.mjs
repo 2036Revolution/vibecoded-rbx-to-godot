@@ -33,6 +33,8 @@ async function readBody(req) {
 async function staticFile(pathname, res) {
   const files = {
     "/": { url: new URL("index.html", WEB_ROOT), type: "text/html; charset=utf-8" },
+    "/translator.html": { url: new URL("translator.html", WEB_ROOT), type: "text/html; charset=utf-8" },
+    "/translator.js": { url: new URL("translator.js", WEB_ROOT), type: "text/javascript; charset=utf-8" },
     "/app.js": { url: new URL("app.js", WEB_ROOT), type: "text/javascript; charset=utf-8" },
     "/styles.css": { url: new URL("styles.css", WEB_ROOT), type: "text/css; charset=utf-8" },
     "/viewport.js": { url: new URL("viewport.js", WEB_ROOT), type: "text/javascript; charset=utf-8" },

@@ -6,7 +6,7 @@ This is the first browser-facing import milestone for the RBX to Godot project.
 
 - Upload binary Roblox `.rbxm` and XML `.rbxmx` files.
 - Parse binary files with the MIT-licensed `rbxm-parser` package (pinned to version 1.1.4) and XML files with `fast-xml-parser` (pinned to version 4.5.3).
-- Display the Instance hierarchy and stored property values.
+- Display the Instance hierarchy and stored property values with lazy branch expansion and paginated child lists.\n- Batch preview boxes using Three.js instanced meshes to reduce draw calls for large models.
 - Render basic Part boxes in an interactive Three.js viewport; MeshParts, wedges, and unions are approximate boxes.
 - Preserve Instance-reference properties as explicit preview references.
 - Show upload progress and parser errors.

@@ -5,6 +5,30 @@
 **Type:** `Instance?`  
 **Default:** `nil` for newly created Instances.
 
+## Quick guide
+
+**Use it when:** You want to put an object inside another object, move it, or temporarily remove it.
+
+**Roblox Luau — add to Workspace:**
+```lua
+part.Parent = workspace
+```
+
+**Roblox Luau — temporarily remove:**
+```lua
+part.Parent = nil
+```
+
+**Godot 4 — add or remove a Node:**
+```gdscript
+get_tree().current_scene.add_child(part)
+part.get_parent().remove_child(part)
+```
+
+**Remember:** Setting `Parent = nil` does not destroy the Roblox Instance. You can parent it again later. Godot scene-tree operations are only the native equivalent; the compatibility runtime must maintain Roblox hierarchy behavior.
+
+## Full guide
+
 ## What it does
 
 `Parent` identifies the Instance that contains an object in the DataModel hierarchy. Setting Parent changes the object's place in that hierarchy.

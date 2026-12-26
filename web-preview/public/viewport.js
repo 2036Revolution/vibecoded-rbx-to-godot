@@ -12,7 +12,15 @@ export function show3DPreview(canvas, model) {
   scene.add(new THREE.AxesHelper(4));
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 10000);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  } catch (error) {
+    const status = document.querySelector("#viewport-status");
+    status.textContent = "WebGL is unavailable in this browser.";
+    console.warn("3D preview unavailable:", error);
+    return () => {};
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x46566a, 2.0));

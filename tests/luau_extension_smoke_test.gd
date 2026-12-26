@@ -27,6 +27,21 @@ func _initialize() -> void:
 		quit(1)
 		return
 
+	var globals_result: Dictionary = runtime.execute(
+		'score = 1\nfunction add(n) score += n end\nadd(4)\nprint(score)',
+		"smoke_globals"
+	)
+	if not globals_result.get("ok", false) or not str(globals_result.get("output", "")).contains("5"):
+		push_error("Scripts must be able to create globals: " + str(globals_result.get("error", "")))
+		quit(1)
+		return
+
+	var library_result: Dictionary = runtime.execute("string.rep = nil", "smoke_readonly_library")
+	if library_result.get("ok", true):
+		push_error("Built-in libraries must stay read-only.")
+		quit(1)
+		return
+
 	var syntax_result: Dictionary = runtime.execute("local = broken", "smoke_syntax_error")
 	if syntax_result.get("ok", true):
 		push_error("Expected invalid Luau syntax to fail.")

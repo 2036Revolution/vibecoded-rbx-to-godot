@@ -6,7 +6,7 @@ const vector = (value, fallback) => value && Number.isFinite(value.X) && Number.
 
 export function buildPreviewGeometry(model) {
   const parts = [];
-  let skipped = 0;
+  let approximateCount = 0;
   for (const instance of model.instances) {
     const isPart = ["Part", "MeshPart", "WedgePart", "CornerWedgePart", "UnionOperation"].includes(instance.className);
     if (!isPart) continue;
@@ -17,8 +17,17 @@ export function buildPreviewGeometry(model) {
     const rawColor = read(instance, "Color");
     const color = rawColor && [rawColor.R,rawColor.G,rawColor.B].every(Number.isFinite) ? rawColor : DEFAULT_COLOR;
     const transparency = read(instance, "Transparency");
-    const geometryType = instance.className === "Part" ? "box" : "box-approximation";
-    if (geometryType !== "box") skipped++;
+    let geometryType = "box";
+    if (instance.className === "Part") {
+      const shape = String(read(instance, "Shape") ?? "Block").toLowerCase();
+      if (shape === "ball") geometryType = "sphere";
+      else if (shape === "cylinder") geometryType = "cylinder";
+    } else if (instance.className === "WedgePart") {
+      geometryType = "wedge";
+    } else {
+      geometryType = "box-approximation";
+    }
+    if (geometryType === "box-approximation") approximateCount++;
     parts.push({
       id: instance.id,
       name: instance.name,
@@ -31,5 +40,5 @@ export function buildPreviewGeometry(model) {
       geometryType
     });
   }
-  return { parts, approximateCount: skipped, instanceCount: model.instanceCount };
+  return { parts, approximateCount, instanceCount: model.instanceCount };
 }

@@ -4,15 +4,15 @@ This is the first browser-facing import milestone for the RBX to Godot project.
 
 ## Current support
 
-- Upload binary Roblox `.rbxm` files.
-- Parse with the MIT-licensed `rbxm-parser` package (pinned to version 1.1.4).
+- Upload binary Roblox `.rbxm` and XML `.rbxmx` files.
+- Parse binary files with the MIT-licensed `rbxm-parser` package (pinned to version 1.1.4) and XML files with `fast-xml-parser` (pinned to version 4.5.3).
 - Display the Instance hierarchy and stored property values.
 - Render basic Part boxes in an interactive Three.js viewport; MeshParts, wedges, and unions are approximate boxes.
 - Preserve Instance-reference properties as explicit preview references.
 - Show upload progress and parser errors.
 - Never execute uploaded Luau scripts.
 
-Not supported yet: `.rbxmx` XML files, accurate MeshPart/CSG geometry, asset downloads, Luau execution, and full Roblox compatibility. The upstream parser supports binary RBXM only.
+Not supported yet: accurate MeshPart/CSG geometry, asset downloads, Luau execution, and full Roblox compatibility. The upstream RBXM parser handles binary files only; the project has a separate limited XML parser for RBXMX.
 
 ## Requirements and setup
 

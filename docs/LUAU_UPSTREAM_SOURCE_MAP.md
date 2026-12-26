@@ -61,6 +61,24 @@ This is a repository-wide structural inventory plus targeted inspection of the u
 
 Do not describe this as a security audit or a complete behavioral verification of upstream.
 
+## 2.1. Safety precautions before using upstream or third-party code
+
+**Do not treat a repository as safe merely because it is popular, linked by the official project, or builds successfully.** The official Luau repository is the preferred source for Luau itself, but every dependency update and integration change still needs review.
+
+Before downloading, building, updating or integrating code:
+
+1. **Verify the source.** Use the official `luau-lang/luau` repository and confirm the owner, repository URL and selected commit. Do not substitute similarly named forks or mirrors without a separate review.
+2. **Pin exact revisions.** Never use an unpinned moving branch for a reproducible build. Record the commit hash and review the diff before upgrading.
+3. **Inspect build and automation files.** Review CMake scripts, submodule declarations, package manifests, shell scripts, GitHub Actions and downloaded build tools. Do not run unfamiliar scripts or prebuilt binaries just because a README recommends them.
+4. **Build from reviewed source.** Prefer reproducible builds in a clean, disposable environment. Avoid giving build tools unnecessary access to personal files, credentials, tokens or production services.
+5. **Audit dependencies and licenses.** Check every added submodule/transitive dependency, its license, maintenance status and relevant security advisories. Preserve all required notices. Do not copy code from repositories with missing or incompatible licenses.
+6. **Keep changes isolated.** Integrate Luau in a dedicated native dependency/build area. Do not overwrite unrelated project files or modify the user's RBXL/RBXLX assets as part of a Luau update. Back up important project files and commit a clean baseline before significant changes.
+7. **Treat game scripts as untrusted input.** Luau sandboxing is not a complete security boundary by itself. Do not expose filesystem access, process execution, arbitrary native calls, secrets or unrestricted networking to scripts. Add memory/instruction/time limits, cancellation and per-session isolation, and validate every native/Godot binding.
+8. **Test before accepting changes.** Run the upstream test suite and the project's integration tests after changes. Check startup, script execution, error handling, memory behavior, coroutine scheduling and supported platforms. Do not call an integration complete based only on a successful compile or demo.
+9. **Keep rollback possible.** Preserve the previous known-good dependency revision and build artifacts. If tests fail or unexpected behavior appears, revert the dependency change rather than layering unverified fixes on top.
+
+**Project rule:** no third-party fork, decompiler, binary package or copied code should become a runtime dependency until its source, license, build process, security implications and compatibility have been reviewed and explicitly documented. Research references are not approved dependencies.
+
 ## 3. Upstream source tree, subsystem by subsystem
 
 ### 3.1 `Ast/` — lexical analysis, parsing and syntax trees

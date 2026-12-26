@@ -29,10 +29,10 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [ ] Bridge Luau values and RobloxInstance/DataModel objects.
 
 ## Phase 3 — RBXM/RBXMX model loading
-- [ ] Evaluate and integrate a licensed parser.
-- [ ] Load local RBXM and RBXMX files.
+- [x] Evaluate and integrate licensed parsers for binary RBXM and XML RBXMX.
+- [x] Load RBXM and RBXMX through the self-hosted web preview service.
 - [ ] Preserve unknown classes and properties where possible.
-- [ ] Add fixture-based parser tests.
+- [x] Add fixture-based binary and XML parser tests.
 - [ ] Add public asset-ID retrieval where permitted, without personal API keys.
 - [ ] Add dependency resolution, cache controls, and download limits.
 

@@ -1,3 +1,4 @@
+import { show3DPreview } from "/viewport.js";
 const statusEl = document.querySelector("#service-status");
 const fileInput = document.querySelector("#model-file");
 const message = document.querySelector("#message");
@@ -64,7 +65,7 @@ function showModel(data) {
   model = data;
   document.querySelector("#summary-file").textContent = data.filename;
   document.querySelector("#summary-count").textContent = data.instanceCount.toLocaleString();
-  summary.hidden = false; workspace.hidden = false; buildTree();
+  summary.hidden = false; workspace.hidden = false; buildTree(); show3DPreview(document.querySelector("#viewport"), data);
   setMessage("Imported " + data.instanceCount.toLocaleString() + " Instances. " + (data.warnings || []).join(" "));
 }
 fileInput.addEventListener("change", () => {

@@ -108,3 +108,8 @@ Early contributions should focus on small, testable compatibility units. Every i
 ## License
 
 The project code is intended to use the MIT License. Third-party dependencies and assets retain their own licenses; see LICENSE and THIRD_PARTY_NOTICES.md.
+
+
+## Browser-based model preview
+
+A browser preview is planned as a testing interface for uploaded RBXM/RBXMX models. It will use a self-hostable runtime service backed by this project's compatibility core, with an Instance tree, property inspection, diagnostics, and a 3D viewport as support is implemented. It is not functional yet: the model parser, preview service, and browser renderer are still pending. See [the web preview architecture](docs/WEB_PREVIEW.md) and [the roadmap](docs/ROADMAP.md).

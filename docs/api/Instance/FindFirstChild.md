@@ -4,6 +4,32 @@
 **Member type:** Method  
 **Signature:** `Instance:FindFirstChild(name: string, recursive: boolean = false): Instance?`
 
+## Quick guide
+
+**Use it when:** You need to find a child by name without causing an error if it is missing.
+
+**Roblox Luau — direct child:**
+```lua
+local part = workspace:FindFirstChild("PartName")
+if part then
+    print(part.Name)
+end
+```
+
+**Roblox Luau — search descendants too:**
+```lua
+local part = workspace:FindFirstChild("PartName", true)
+```
+
+**Godot 4 — direct child:**
+```gdscript
+var part := get_node_or_null("PartName")
+```
+
+**Remember:** The second Roblox argument, `true`, enables recursive searching. If nothing is found, Roblox returns `nil`.
+
+## Full guide
+
 ## Parameters
 
 | Parameter | Type | Default | Description |

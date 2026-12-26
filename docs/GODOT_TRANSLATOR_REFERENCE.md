@@ -24,21 +24,23 @@ A color is not a compiler result. The browser translator does not compile or exe
 
 ## Documented mappings currently implemented
 
-### `task.wait(seconds)` → SceneTree timer
+### `task.wait(seconds)` and `task.wait()` → Godot frame/timer waits
 
 **Luau**
 ```lua
-task.wait(1)
+task.wait(5)
+task.wait()
 ```
 
 **Godot 4.3**
 ```gdscript
-await get_tree().create_timer(1).timeout
+await get_tree().create_timer(5).timeout
+await get_tree().process_frame
 ```
 
-**Status:** Yellow — approximate.
+**Status:** Yellow — supported approximate conversions, not unsupported code.
 
-Godot documents `await` for waiting on signals/coroutines and documents `SceneTree.create_timer()` as a one-shot timer. The mapping requires a script running on a Node with access to the SceneTree. Roblox `task.wait` scheduling and Godot timer processing are not identical, so this is not a promise of exact timing equivalence.
+For an explicit duration, Godot's documented `SceneTree.create_timer()` creates a one-shot timer and its `timeout` signal can be awaited. With no duration, the translator uses the `SceneTree.process_frame` signal to yield until the next process frame. Both require a Node script with SceneTree access. Roblox's scheduler and Godot's frame/timer processing are not identical, so the results are useful equivalents rather than exact timing guarantees.
 
 References:
 - [GDScript 4.3: await, signals, and coroutines](https://docs.godotengine.org/en/4.3/tutorials/scripting/gdscript/gdscript_basics.html)
@@ -89,7 +91,7 @@ These need more source-behavior research before a safe conversion is possible:
 - `game:GetService(...)` and Roblox services.
 - `Instance.new(...)`, Roblox Instance classes, and parenting.
 - `WaitForChild`, `FindFirstChild`, and hierarchy lookups.
-- `task.spawn`, `task.defer`, and `task.delay`.
+- `task.spawn`, `task.defer`, and `task.delay` (distinct scheduling behavior; not guessed as simple timer replacements).
 - Roblox events and `:Connect()` (Godot signals have a different API and lifecycle).
 - Roblox datatypes such as `Vector3`, `CFrame`, `Color3`, and `UDim2`.
 - `for` loop variants and `repeat/until`.

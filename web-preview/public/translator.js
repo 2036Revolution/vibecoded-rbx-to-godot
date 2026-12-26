@@ -104,7 +104,7 @@
         }
         continue;
       }
-      if ((match = trimmed.match(/^([A-Za-z_]\\w*)\\s*:\\s*Destroy\\s*\\(\\s*\\)\\s*$/)) && match[1] !== "game") {
+      if ((match = trimmed.match(/^([A-Za-z_]\w*)\s*:\s*Destroy\s*\(\s*\)\s*$/)) && match[1] !== "game") {
         add(pad + match[1] + ".queue_free()", "yellow",
           "Approximation based on Godot Node.queue_free(); only valid when this variable refers to a Godot Node. Roblox Instance:Destroy() has additional engine-specific behavior");
         continue;

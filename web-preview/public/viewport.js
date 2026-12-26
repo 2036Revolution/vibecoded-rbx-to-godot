@@ -1,0 +1,126 @@
+import * as THREE from "/three.module.js";
+import { buildPreviewGeometry } from "/preview-geometry.mjs";
+
+let activeCleanup = null;
+
+export function show3DPreview(canvas, model) {
+  if (activeCleanup) activeCleanup();
+  const { parts, approximateCount } = buildPreviewGeometry(model);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x111821);
+  scene.add(new THREE.GridHelper(200, 100, 0x3c4b5d, 0x263342));
+  scene.add(new THREE.AxesHelper(4));
+
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 10000);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x46566a, 2.0));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(30, 50, 30);
+  scene.add(key);
+
+  const target = new THREE.Vector3();
+  const objectGroup = new THREE.Group();
+  scene.add(objectGroup);
+  const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+  const materials = [];
+  const objects = [];
+
+  for (const part of parts) {
+    const material = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(part.color.R, part.color.G, part.color.B),
+      transparent: part.opacity < 1,
+      opacity: part.opacity,
+      roughness: 0.82,
+      metalness: 0
+    });
+    materials.push(material);
+    const mesh = new THREE.Mesh(boxGeometry, material);
+    mesh.scale.set(part.size.X, part.size.Y, part.size.Z);
+    mesh.position.set(part.position.X, part.position.Y, part.position.Z);
+    const m = part.orientation;
+    const rotation = new THREE.Matrix4().set(
+      m[0],m[1],m[2],0,
+      m[3],m[4],m[5],0,
+      m[6],m[7],m[8],0,
+      0,0,0,1
+    );
+    mesh.quaternion.setFromRotationMatrix(rotation);
+    mesh.userData.label = part.name + " (" + part.className + ")";
+    objectGroup.add(mesh);
+    objects.push(mesh);
+  }
+
+  const bounds = new THREE.Box3().setFromObject(objectGroup);
+  if (!bounds.isEmpty()) {
+    bounds.getCenter(target);
+    const size = bounds.getSize(new THREE.Vector3());
+    const radius = Math.max(size.length() * 1.25, 12);
+    camera.position.copy(target).add(new THREE.Vector3(radius, radius * 0.72, radius));
+  } else {
+    camera.position.set(22, 18, 22);
+  }
+
+  let theta = Math.PI / 4;
+  let phi = Math.PI / 3.1;
+  let distance = camera.position.distanceTo(target);
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  function render() {
+    const sinPhi = Math.sin(phi);
+    camera.position.set(
+      target.x + distance * sinPhi * Math.sin(theta),
+      target.y + distance * Math.cos(phi),
+      target.z + distance * sinPhi * Math.cos(theta)
+    );
+    camera.lookAt(target);
+    const width = Math.max(1, canvas.clientWidth);
+    const height = Math.max(1, canvas.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  }
+
+  function pointerDown(event) {
+    dragging = true; lastX = event.clientX; lastY = event.clientY;
+    canvas.setPointerCapture(event.pointerId);
+  }
+  function pointerMove(event) {
+    if (!dragging) return;
+    theta -= (event.clientX - lastX) * 0.008;
+    phi = Math.max(0.08, Math.min(Math.PI - 0.08, phi + (event.clientY - lastY) * 0.008));
+    lastX = event.clientX; lastY = event.clientY; render();
+  }
+  function pointerUp() { dragging = false; }
+  function wheel(event) { event.preventDefault(); distance = Math.max(3, Math.min(5000, distance * Math.exp(event.deltaY * 0.001))); render(); }
+  function resize() { render(); }
+  canvas.addEventListener("pointerdown", pointerDown);
+  canvas.addEventListener("pointermove", pointerMove);
+  canvas.addEventListener("pointerup", pointerUp);
+  canvas.addEventListener("pointercancel", pointerUp);
+  canvas.addEventListener("wheel", wheel, { passive: false });
+  window.addEventListener("resize", resize);
+  render();
+
+  const status = document.querySelector("#viewport-status");
+  status.textContent = parts.length + " parts shown" + (approximateCount ? " · " + approximateCount + " approximate boxes" : "");
+  if (!parts.length) status.textContent = "No supported 3D parts found in this model.";
+
+  activeCleanup = () => {
+    canvas.removeEventListener("pointerdown", pointerDown);
+    canvas.removeEventListener("pointermove", pointerMove);
+    canvas.removeEventListener("pointerup", pointerUp);
+    canvas.removeEventListener("pointercancel", pointerUp);
+    canvas.removeEventListener("wheel", wheel);
+    window.removeEventListener("resize", resize);
+    for (const material of materials) material.dispose();
+    boxGeometry.dispose();
+    renderer.dispose();
+    scene.clear();
+    activeCleanup = null;
+  };
+  return activeCleanup;
+}

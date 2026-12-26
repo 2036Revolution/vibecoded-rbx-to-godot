@@ -904,7 +904,7 @@ Support the classic properties used by older Roblox GUI scripts, including (wher
 - `Visible`, `Active`, `Selectable`, `SelectionGroup`, `LayoutOrder`, `ZIndex`, and `ClipsDescendants`.
 - `BackgroundColor3`, `BackgroundTransparency`, `BorderColor3`, and `BorderSizePixel`.
 - `Rotation`, `AutomaticSize`, and `AutomaticCanvasSize`.
-- `CanvasPosition`, `CanvasSize`, `ScrollBarThickness`, `ScrollBarImageColor3`, `ScrollBarImageTransparency), `ScrollingDirection`, and supported scrolling behavior.
+- `CanvasPosition`, `CanvasSize`, `ScrollBarThickness`, `ScrollBarImageColor3`, `ScrollBarImageTransparency, `ScrollingDirection`, and supported scrolling behavior.
 - Image properties such as `Image`, `ImageColor3`, `ImageTransparency`, `ImageRectOffset`, `ImageRectSize`, `ScaleType`, `SliceCenter`, `SliceScale`, and `TileSize`.
 - Text properties such as `Text`, `TextColor3`, `TextTransparency`, `TextSize`, `TextScaled`, `TextWrapped`, `TextXAlignment`, `TextYAlignment`, `TextTruncate`, `TextStrokeColor3`, `TextStrokeTransparency`, `LineHeight`, `RichText`, and `MaxVisibleGraphemes`.
 - Font properties and legacy font enum values, including the old `Font` property where scripts depend on it, as well as `FontFace` when supported.

@@ -48,6 +48,9 @@ jobs:
           curl --fail --location --retry 3 "https://raw.githubusercontent.com/MrSprinkleToes/rbxBinaryParser/6e9f3a835054bb39ff442d5d830b0c4ac369dea2/LICENSE.txt" -o dist/vendor/RBINARY-PARSER-LICENSE.txt
           touch dist/.nojekyll
           test -s dist/index.html
+          test -s dist/translator.html
+          test -s dist/translator.js
+          node --check dist/translator.js
           test -s dist/app.bundle.js
           test -s dist/vendor/rbxBinaryParser.js
           node --check dist/app.bundle.js

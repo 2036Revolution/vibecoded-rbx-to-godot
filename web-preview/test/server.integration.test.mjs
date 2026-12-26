@@ -62,8 +62,9 @@ test("preview HTTP service serves the viewer and imports an RBXM model", async (
       headers: { "content-type": "application/octet-stream", "x-file-name": encodeURIComponent("preview fixture.rbxm") },
       body: file.WriteToBuffer()
     });
-    assert.equal(imported.status, 200, await imported.text());
-    const result = await imported.json();
+    const importedText = await imported.text();
+    assert.equal(imported.status, 200, importedText);
+    const result = JSON.parse(importedText);
     assert.equal(result.filename, "preview fixture.rbxm");
     assert.equal(result.instanceCount, 2);
     assert.equal(result.instances[1].className, "Part");

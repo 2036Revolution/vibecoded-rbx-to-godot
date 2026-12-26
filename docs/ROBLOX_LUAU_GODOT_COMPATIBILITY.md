@@ -835,18 +835,240 @@ Track:
 
 Do not fake a Humanoid by exposing a handful of similarly named Godot CharacterBody properties. Scripts rely on the state machine and events, not just the visible character.
 
-## 15.4 UI and input
+## 15.4 Roblox GUI compatibility — legacy-first, full-system target
 
-Track:
-- ScreenGui, SurfaceGui, BillboardGui, LayerCollector and GuiObject inheritance.
-- Frame, CanvasGroup, TextLabel, TextButton, TextBox, ImageLabel, ImageButton, ScrollingFrame, ViewportFrame.
-- UDim/UDim2, AnchorPoint, AbsolutePosition, AbsoluteSize, AutomaticSize, ClipsDescendants, LayoutOrder, ZIndex, DisplayOrder, IgnoreGuiInset.
-- UIListLayout, UIGridLayout, UIPadding, UIScale, UIAspectRatioConstraint, UISizeConstraint, UIStroke, UICorner, UIGradient.
-- Text measurement, wrapping, truncation, rich text, font faces, localization, and input focus.
-- UserInputService, ContextActionService, GuiService, mouse/touch/gamepad/keyboard behavior, and input priority.
-- Activated, InputBegan/Changed/Ended, Focused/FocusLost, selection navigation, and gamepad support.
+The target is **broad compatibility with older Roblox GUI systems and scripts**, while keeping the architecture capable of supporting newer Roblox UI features. This is not merely a visual imitation and it is not a requirement to replace Roblox GUI code with GDScript. Existing Luau GUI scripts should continue to create, find, parent, configure, animate, and listen to GUI Instances using Roblox-style APIs.
 
-UDim2 resolution should be formula-driven and tested against parent resizing. For a component axis, resolve scale against the parent dimension and add pixel offset; position must then account for AnchorPoint. Do not approximate scale as a fixed pixel value at import time.
+Treat the Roblox GUI DataModel as the source of truth. Godot Controls, SubViewports, Viewports, CanvasItems, and input events are backend implementation details. Preserve Roblox class identity, property values, parenting, event behavior, and script-visible semantics even when a GUI object is rendered by a different Godot node.
+
+### 15.4.1 Compatibility goals
+
+- Prioritize the classic/legacy Roblox GUI patterns commonly found in older places, free models, admin systems, roleplay games, tycoons, obbies, and custom menus.
+- Preserve the original hierarchy and appearance as closely as practical: dimensions, offsets, alignment, colors, borders, fonts, images, transparency, layering, clipping, and input behavior.
+- Run original LocalScripts and ModuleScripts that use supported Roblox GUI APIs without requiring a rewrite into GDScript or a new project-specific UI framework.
+- Support dynamically created GUIs as well as GUIs loaded from RBXM/RBXMX or other imported DataModel content.
+- Make UI responsive to window resizing, aspect-ratio changes, DPI scaling, safe areas, and desktop/mobile input.
+- Design the input and rendering abstraction so VR interaction can be added without changing the Roblox-facing GUI API.
+- Keep old and deprecated APIs where they are needed by real legacy scripts, but mark them as deprecated/compatibility-only and test their exact supported behavior.
+- Do not claim full Roblox UI parity until the relevant classes, properties, events, rendering behavior, and interaction semantics pass tests.
+
+### 15.4.2 Roblox GUI object model and class identity
+
+Implement the inheritance and parent/child model rather than treating every visible object as a generic Godot Control.
+
+Core hierarchy and containers to support:
+
+- `GuiBase`, `GuiBase2d`, `LayerCollector`, and `GuiObject` behavior where exposed by the Roblox API.
+- `ScreenGui` as a screen-space layer under `PlayerGui`.
+- `SurfaceGui` as a GUI rendered on a 3D surface, including `Adornee`, `Face`, sizing, clipping, and input targeting.
+- `BillboardGui` as a camera-facing world-space GUI, including `Adornee`, `StudsOffset`, `StudsOffsetWorldSpace`, `Size`, `ExtentsOffset`, and distance/visibility behavior where supported.
+- `PlayerGui`, `StarterGui`, and the supported parts of `CoreGui`/core interface integration.
+- `Folder` and other non-visual Instances used to organize GUI trees.
+
+Common visual classes:
+
+- `Frame`, `CanvasGroup`, and `ScrollingFrame`.
+- `TextLabel`, `TextButton`, and `TextBox`.
+- `ImageLabel` and `ImageButton`.
+- `ViewportFrame` and `WorldModel` where applicable.
+- `VideoFrame` only when a safe and supported media pipeline exists.
+
+Common layout and appearance classes:
+
+- `UIListLayout`, `UIGridLayout`, `UITableLayout`, and `UIPageLayout`.
+- `UIPadding`, `UIScale`, `UIAspectRatioConstraint`, `UISizeConstraint`, and `UITextSizeConstraint`.
+- `UICorner`, `UIStroke`, and `UIGradient`.
+
+The runtime must preserve unknown GUI classes and properties during import/serialization even before they can be rendered. An unsupported class must not silently become a different class or be discarded.
+
+### 15.4.3 ScreenGui and layer behavior
+
+Implement and test the important `ScreenGui` behaviors:
+
+- `Enabled`, `DisplayOrder`, and `ZIndexBehavior`.
+- `IgnoreGuiInset` and the relationship between screen coordinates, top-bar/safe-area insets, and the usable viewport.
+- `ResetOnSpawn` and GUI persistence across character respawns.
+- `ScreenInsets` and related inset behavior where supported by the targeted Roblox API version.
+- Multiple ScreenGuis, deterministic display ordering, and correct ordering when display orders match.
+- Correct interaction between `DisplayOrder`, each object's `ZIndex`, and `ZIndexBehavior`.
+- Visibility and enabled-state propagation through the hierarchy.
+- Correct clipping and hit testing when parents are hidden, disabled, transparent, or clipping descendants.
+
+Do not collapse all GUI objects into one flat draw list without retaining their hierarchy. The hierarchy is observable to scripts and affects layout, clipping, input, and layering.
+
+### 15.4.4 Legacy properties and layout semantics
+
+Support the classic properties used by older Roblox GUI scripts, including (where valid for a given class):
+
+- `Position`, `Size`, `AnchorPoint`, `AbsolutePosition`, and `AbsoluteSize`.
+- `Visible`, `Active`, `Selectable`, `SelectionGroup`, `LayoutOrder`, `ZIndex`, and `ClipsDescendants`.
+- `BackgroundColor3`, `BackgroundTransparency`, `BorderColor3`, and `BorderSizePixel`.
+- `Rotation`, `AutomaticSize`, and `AutomaticCanvasSize`.
+- `CanvasPosition`, `CanvasSize`, `ScrollBarThickness`, `ScrollBarImageColor3`, `ScrollBarImageTransparency), `ScrollingDirection`, and supported scrolling behavior.
+- Image properties such as `Image`, `ImageColor3`, `ImageTransparency`, `ImageRectOffset`, `ImageRectSize`, `ScaleType`, `SliceCenter`, `SliceScale`, and `TileSize`.
+- Text properties such as `Text`, `TextColor3`, `TextTransparency`, `TextSize`, `TextScaled`, `TextWrapped`, `TextXAlignment`, `TextYAlignment`, `TextTruncate`, `TextStrokeColor3`, `TextStrokeTransparency`, `LineHeight`, `RichText`, and `MaxVisibleGraphemes`.
+- Font properties and legacy font enum values, including the old `Font` property where scripts depend on it, as well as `FontFace` when supported.
+- Button properties such as `AutoButtonColor`, `Modal`, and `Selected`, with deprecated behavior clearly identified.
+- TextBox properties including `ClearTextOnFocus`, `MultiLine`, `PlaceholderText`, `PlaceholderColor3`, `TextEditable`, and `CursorPosition` where supported.
+
+The property catalogue must be checked against the selected Roblox API dump before implementation. Some properties are class-specific, deprecated, renamed, or have changed semantics. Do not expose every listed property on every GUI class.
+
+**UDim/UDim2 is foundational.** Resolve each axis using the Roblox scale-plus-offset model against the correct parent or viewport dimension. Apply AnchorPoint after resolving the object's size and position. Recompute layout when the parent, viewport, safe area, or relevant constraints change. Never bake scale values into fixed pixels during import.
+
+The following must be observable and testable:
+
+- `AbsolutePosition` and `AbsoluteSize` update after layout.
+- Nested scale and offset values compose against the correct parent.
+- Anchor points change the position origin as in Roblox.
+- Rotation uses the expected pivot.
+- Constraints and automatic sizing participate in layout rather than being cosmetic decorations.
+- Layout order and padding produce stable results after resize.
+- Text measurement feeds text bounds, automatic sizing, wrapping, and truncation.
+
+### 15.4.5 Layout engines and scrolling
+
+Implement the Roblox layout rules for:
+
+- `UIListLayout`: fill direction, horizontal/vertical alignment, sorting order, padding, and layout updates.
+- `UIGridLayout`: cell size, cell padding, fill direction, start corner, alignment, and sorting.
+- `UITableLayout`: row/column sizing and cell layout where supported.
+- `UIPageLayout`: page ordering, animated transitions, and navigation methods where supported.
+- `UIPadding`, `UIScale`, `UIAspectRatioConstraint`, `UISizeConstraint`, and `UITextSizeConstraint`.
+
+For `ScrollingFrame`, support canvas sizing, canvas position, automatic canvas sizing, scroll direction, scroll-bar visibility/appearance, wheel scrolling, touch scrolling, drag behavior, and script-driven scrolling. Preserve the distinction between the visible frame and its scrollable canvas. Nested scrolling must not accidentally consume input intended for a child control.
+
+### 15.4.6 Text, fonts, and rich text
+
+Legacy GUI compatibility depends heavily on text looking and behaving correctly.
+
+- Preserve Roblox text alignment, wrapping, clipping, truncation, stroke, transparency, and scaling behavior.
+- Support the legacy Roblox font enum values used by older places, mapping them to bundled or resolved font assets with documented fallback behavior.
+- Support `FontFace` and font weight/style where available without breaking scripts using the older `Font` property.
+- Implement `RichText` using the supported Roblox tag subset and Roblox-compatible escaping/formatting behavior. Unsupported tags must fail predictably or render as documented; do not silently interpret arbitrary HTML.
+- Match text measurement closely enough for `TextBounds`, `TextFits`, automatic sizing, wrapping, and text truncation to be useful.
+- Support localization-aware text sizing and right-to-left layout where the platform supports it.
+- Keep missing font assets explicit and deterministic; do not silently substitute a visually unrelated font without reporting the fallback.
+
+### 15.4.7 Input, focus, and interaction events
+
+GUI input is part of the Roblox API, not merely a Godot button callback. Support the event/property surface required by common legacy scripts, subject to class applicability:
+
+- `InputBegan`, `InputChanged`, and `InputEnded`.
+- `MouseEnter`, `MouseLeave`, `MouseMoved`, and legacy mouse button events where they exist.
+- `Activated`, `MouseButton1Click`, `MouseButton1Down`, `MouseButton1Up`, and corresponding supported button events.
+- `Focused` and `FocusLost` for TextBox.
+- `SelectionGained` and `SelectionLost`.
+- `GuiObject:CaptureFocus()`, `ReleaseFocus()`, and cursor/focus properties where supported.
+- `GuiButton.Activated` across mouse, touch, and gamepad activation.
+- `GuiService` selection behavior, selected object, navigation, and selection-image behavior.
+- Input propagation, modal behavior, active objects, and event ordering.
+
+Provide consistent input adapters for keyboard/mouse, touch, gamepad, and future VR pointers/rays. A button should not fire twice because both a platform-native event and a compatibility event were emitted. Define and test event ordering, cancellation, focus transfer, and behavior when a callback destroys or reparents the target.
+
+TextBox editing must include focus, caret/cursor movement, selection, clipboard policy, keyboard input, mobile on-screen keyboard behavior, multiline editing, and submit/focus-lost semantics to the extent supported by the platform.
+
+### 15.4.8 Legacy API and compatibility behavior
+
+Older Roblox experiences often depend on APIs that are now deprecated or restricted. Maintain a versioned compatibility table for APIs such as:
+
+- Legacy GUI mouse events and old button click/down/up events.
+- Older font properties and enum values.
+- Deprecated GUI properties such as `Draggable` or other historical behavior that appears in real scripts.
+- `StarterGui:SetCoreGuiEnabled()`, `GetCoreGuiEnabled()`, `SetCore()`, and `GetCore()` for the specific core-interface operations intentionally provided by this platform.
+- Older GUI selection and navigation patterns.
+- Legacy global or service access patterns that commonly appear in GUI LocalScripts.
+
+Compatibility does not mean reproducing Roblox internals that are unavailable or unsafe. For each API, document: source Roblox version or deprecation state, supported signature, observable behavior, platform-native equivalent (if any), and explicit gaps.
+
+Do not expose unrestricted access to a fake Roblox `CoreGui`. The platform owns its system UI. Provide a controlled set of documented core-interface operations and a clearly separated user-GUI layer. Unsupported core operations must return a predictable error or result rather than pretending to control the host operating system.
+
+### 15.4.9 SurfaceGui, BillboardGui, and ViewportFrame
+
+World-space GUI must be treated as a separate rendering mode from ScreenGui:
+
+- `SurfaceGui` must render on the requested face of an Adornee/part, respect sizing and pixel density settings, and route pointer/touch input to the correct GUI object.
+- `BillboardGui` must face the active camera and respect world offsets, size, visibility, and distance behavior where supported.
+- Both must update when their Adornee moves, rotates, changes size, becomes unavailable, or is destroyed.
+- `ViewportFrame` must render its own 3D scene and camera without leaking scene state into the main world. Support `WorldModel`, camera assignment, object parenting, lighting controls, and cleanup as appropriate.
+- Document rendering limitations and performance costs for many simultaneous world-space GUIs or ViewportFrames.
+
+### 15.4.10 Animation and visual effects
+
+Support GUI animation through the same Roblox-facing APIs used by scripts:
+
+- `TweenService:Create()` on supported GUI properties, with `TweenInfo`, easing direction/style, repeat count, reverses, delay, playback state, cancellation, and completion signals.
+- Rotation, size, position, transparency, color, canvas position, and other tweenable GUI properties.
+- `UIGradient` color/transparency sequences, rotation, and offset.
+- `UIStroke` color, thickness, transparency, and supported line behavior.
+- `UICorner` corner radius behavior.
+- `CanvasGroup` group transparency and supported descendant rendering behavior.
+- `UIScale` and constraints during animation.
+
+Tweening must update the Roblox DataModel properties and then render through the backend. Do not animate only the Godot Control while leaving Luau property reads stale.
+
+### 15.4.11 GUI lifecycle, replication, and serialization
+
+- Implement `StarterGui` cloning into each player's `PlayerGui` at the correct lifecycle point.
+- Respect `ResetOnSpawn`, GUI persistence, script execution context, and player respawn behavior.
+- Define which GUI Instances are client-local, server-created/replicated, or platform-owned. Do not assume every GUI mutation replicates in both directions.
+- Support parenting, cloning, destruction, ancestry changes, property-change signals, and child-added/removed signals for GUI Instances.
+- Preserve GUI class names, property values, child order, attributes, tags, script source, references, and unsupported fields in RBXM/RBXMX import/export.
+- Ensure a LocalScript can find expected descendants and connect to their events after import.
+- Keep UI asset references separate from resolved image/font/video bytes. Apply the project's asset permission, caching, and missing-asset rules.
+- Avoid executing imported scripts automatically outside the project's explicit sandbox and user-controlled execution policy.
+
+### 15.4.12 Desktop, mobile, and VR requirements
+
+The GUI compatibility layer must not assume a single screen size or input method.
+
+- Desktop: keyboard/mouse hover, click, wheel, focus, text entry, and window resizing.
+- Mobile: touch activation, drag/scroll gestures, safe areas, orientation changes, virtual keyboard, and touch target behavior.
+- Gamepad: focus navigation, selection, activation, and navigation order.
+- VR: retain a platform-neutral pointer/focus abstraction that can later accept controller rays, gaze, and world-space panels. Do not make VR a separate game mode or fork the GUI API.
+- All modes share the same Roblox-facing Instances, properties, and signals; only the input/rendering adapter changes.
+
+### 15.4.13 Implementation phases
+
+Keep the project's established three-phase order:
+
+**Phase 1 — Luau runtime foundations**
+- Support the Luau language features used by GUI scripts, including closures, coroutines, modules, errors, and scheduling primitives.
+- Provide safe callback lifetime management and the VM-to-host value bridge needed by GUI objects.
+- Do not implement the GUI engine itself in Phase 1.
+
+**Phase 2 — DataModel and GUI Instance foundations**
+- Implement GUI class identity, inheritance, parenting, properties, attributes, references, signals, cloning, destruction, and serialization.
+- Implement Roblox datatypes required by GUI, especially `UDim`, `UDim2`, `Vector2`, `Color3`, `Rect`, `Font`, `Enum`, and relevant sequences.
+- Make GUI Instances discoverable through the same DataModel APIs as other Instances.
+- Establish the layout/property model without changing the project's phase order.
+
+**Phase 3 — Roblox GUI systems and runtime behavior**
+- Implement ScreenGui/PlayerGui/StarterGui lifecycle, screen rendering, layout, text, images, input, focus, scrolling, world-space GUIs, ViewportFrame, TweenService integration, and supported core-interface operations.
+- Integrate with UserInputService, ContextActionService, GuiService, Players, RunService, and the client/server execution model.
+- Validate real legacy GUI scripts and imported experiences.
+
+### 15.4.14 Required compatibility test suite
+
+Create automated tests and reference fixtures for at least these cases:
+
+1. Create a ScreenGui under PlayerGui and create nested Frames, Labels, Buttons, TextBoxes, and ImageLabels from Luau.
+2. Verify class identity, `IsA()`, parenting, child lookup, cloning, destruction, ancestry, and property-change signals.
+3. Verify `UDim2`, AnchorPoint, AbsolutePosition, and AbsoluteSize at multiple parent sizes and aspect ratios.
+4. Verify nested layouts, padding, constraints, AutomaticSize, clipping, and LayoutOrder.
+5. Verify ZIndex, ZIndexBehavior, DisplayOrder, multiple ScreenGuis, and IgnoreGuiInset.
+6. Verify legacy font values, FontFace fallback, text wrapping, TextBounds, RichText, truncation, and TextBox focus.
+7. Verify button activation and event ordering using mouse, touch, and gamepad.
+8. Verify scrolling, canvas sizing, touch gestures, wheel input, and nested ScrollingFrames.
+9. Verify UIStroke, UICorner, UIGradient, CanvasGroup, image scaling/slicing, and GUI tweens.
+10. Verify SurfaceGui and BillboardGui positioning, orientation, input targeting, and Adornee lifecycle.
+11. Verify ViewportFrame isolation, camera assignment, WorldModel content, and cleanup.
+12. Verify StarterGui cloning, ResetOnSpawn, persistent GUI behavior, and LocalScript lifecycle.
+13. Import a legacy RBXM/RBXMX GUI hierarchy and run its scripts without converting them to GDScript.
+14. Verify that unsupported properties/classes survive round trips and produce clear diagnostics.
+15. Run the same fixture at desktop, mobile portrait/landscape, gamepad, and a future VR-input adapter level.
+
+A feature is **Implemented** only when its observable behavior is covered by tests. Use the document's compatibility labels for every class/property/API; keep untested behavior Partial, Planned, or Unverified.
+
 
 ## 15.5 Rendering, lighting, audio, and effects
 
@@ -1068,6 +1290,7 @@ This is a separate, aspirational goal, not a reasonable promise for a single doc
 | Date | Change |
 |---|---|
 | 2026-12-25 | Expanded with Luau language/runtime checklist, host-value design, persistent VM requirements, ModuleScript semantics, script lifecycle, scheduling, parallel execution, sandbox capabilities, engine API catalogue, serialization, DevForum research notes, source hierarchy, and measurable completion gates. |
+| 2026-12-26 | Expanded GUI compatibility into a legacy-first, full-system specification covering the GUI Instance model, classic properties/layout, text/fonts, input/focus, scrolling, world-space GUIs, ViewportFrame, tweening, lifecycle/serialization, desktop/mobile/VR, and required conformance tests. |
 
 
 # 21. Project implementation phases
@@ -1080,11 +1303,11 @@ Complete the language and VM independently of Roblox engine APIs: pin the Luau v
 
 ## Phase 2 — Instances and physics
 
-Implement the Roblox DataModel and Instance hierarchy, properties, lifecycle, references, Roblox datatypes, Parts/Models/Attachments, transforms, collision, raycasts, assemblies, joints, welds, and constraints. Bridge these objects to Godot while preserving Roblox class identity. This phase must be completed before the broader Roblox system layer is built.
+Implement the Roblox DataModel and Instance hierarchy, properties, lifecycle, references, Roblox datatypes, Parts/Models/Attachments, transforms, collision, raycasts, assemblies, joints, welds, and constraints. Establish GUI class identity and inheritance, GUI Instance properties/signals/parenting, and foundational GUI datatypes such as UDim/UDim2 as part of the DataModel layer. Bridge these objects to Godot while preserving Roblox class identity. This phase must be completed before the broader Roblox system layer is built.
 
 ## Phase 3 — Roblox systems and tasks
 
-Implement Roblox globals, script classes and lifecycle, ModuleScript/`require()` behavior, signals, events, task scheduling, RunService, services, GUI/input, tools/characters, networking/remotes, persistence, audio, and other selected Roblox APIs on top of Phases 1 and 2.
+Implement Roblox globals, script classes and lifecycle, ModuleScript/`require()` behavior, signals, events, task scheduling, RunService, services, the full legacy-first Roblox GUI runtime and rendering/input integration, tools/characters, networking/remotes, persistence, audio, and other selected Roblox APIs on top of Phases 1 and 2.
 
 ## Cross-cutting rule
 

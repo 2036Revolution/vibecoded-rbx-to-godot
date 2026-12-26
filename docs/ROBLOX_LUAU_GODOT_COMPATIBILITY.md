@@ -1,0 +1,567 @@
+# Roblox Luau Compatibility Specification for Godot
+
+> **Purpose:** A practical language, API, and runtime compatibility specification for this repository. It explains what Roblox Luau scripts mean, what the Godot runtime must provide, how to map Roblox behavior onto the project's DataModel, and how to report compatibility honestly.
+>
+> **Status:** Living implementation document. It is not a claim that the features listed here already work.
+>
+> **Last reviewed:** 2026-12-25  
+> **Target repository:** [2036Revolution/vibecoded-rbx-to-godot](https://github.com/2036Revolution/vibecoded-rbx-to-godot)  
+> **Primary language reference:** [Roblox Creator Hub — Luau](https://create.roblox.com/docs/luau)
+
+---
+
+## 1. Compatibility goals and non-goals
+
+The goal is to run **original Roblox Luau source** in this project with a Roblox-like object model and API. Do not translate users' scripts into GDScript or silently rewrite them into a different language.
+
+The implementation has three distinct layers:
+
+1. **Luau language runtime:** parses, type-checks where enabled, compiles, and executes Luau.
+2. **Roblox compatibility layer:** provides Roblox globals, datatypes, Instances, services, events, script lifecycle, and behavior.
+3. **Godot backend:** renders and simulates the compatibility layer using Godot nodes, resources, physics, audio, input, and networking.
+
+Roblox-style objects must retain their Roblox class identity and properties even when their visible or physical representation is a Godot object. A Godot node is an implementation detail, not a replacement for the Roblox Instance.
+
+### Non-goals
+
+- Full compatibility with every Roblox engine API from day one.
+- Translating Luau source into GDScript.
+- Claiming that a method is compatible merely because a method with the same name exists.
+- Connecting to Roblox game servers or bypassing Roblox permissions.
+- Downloading private, restricted, moderated, or otherwise inaccessible assets.
+- Exposing unrestricted host filesystem, process, or network access to scripts.
+
+## 2. Compatibility labels
+
+Use these labels in documentation, tests, editor tooltips, and release notes.
+
+| Label | Meaning |
+|---|---|
+| **Implemented** | Behavior is implemented in this repository and covered by an automated test. |
+| **Partial** | The common path works, but documented behavior, edge cases, or semantics are missing. |
+| **Planned** | A design exists, but there is no working implementation. |
+| **Unavailable** | Deliberately unsupported or blocked by a dependency/platform constraint. |
+| **Unverified** | No adequate test or source inspection establishes the behavior. |
+
+Do not mark an API as Implemented until its behavior—not only its name—has tests. Tests should compare observable behavior with Roblox documentation and should state any intentional differences.
+
+## 3. Language compatibility: Luau itself
+
+Luau is Roblox's gradually typed, embeddable language derived from Lua 5.1. It is not identical to stock Lua 5.1. The project must use the official Luau compiler and VM, not a generic Lua interpreter, if it wants modern Luau syntax and semantics.
+
+The language layer should preserve the following features.
+
+### 3.1 Core values and expressions
+
+| Feature | Roblox behavior | Godot implementation requirement |
+|---|---|---|
+| `nil` | Represents absence; reading a missing table field returns nil. | Preserve nil distinctly from false, zero, and an invalid Godot object. Define conversion rules at every bridge boundary. |
+| Boolean | `true` or `false`. | Preserve exact boolean values. |
+| Number | Double-precision numeric value. | Preserve numeric precision and Luau arithmetic semantics. |
+| String | Byte-oriented string values with Luau string library behavior. | Preserve UTF-8 data and byte/string conversion rules; test non-ASCII strings. |
+| Table | Dynamic array/dictionary-like structure; array indices conventionally start at 1. | Keep Luau table identity, key semantics, iteration behavior, and nil-removal behavior. Do not blindly map every table to a Godot Array. |
+| Function | First-class callable value and closure. | Keep closures alive safely while referenced by scripts, events, or modules. |
+| Userdata / host values | VM values supplied by native integrations. | Expose only explicitly registered safe Roblox-compatible userdata types. |
+| Enum | Roblox engine enum values, not a primitive Luau keyword. | Implement as stable enum items with names, values, and expected comparison/string behavior. |
+
+### 3.2 Syntax and operators
+
+The official Luau parser/compiler must handle all supported syntax. Important syntax includes:
+
+- `local` declarations and local functions.
+- Global variables, subject to a controlled environment.
+- `if / elseif / else / end`, `while`, `repeat / until`, numeric `for`, and generalized `for`.
+- Multiple return values and multiple assignment.
+- Closures, varargs (`...`), and method-call syntax (`object:Method()`).
+- Table constructors, computed keys, and table field access.
+- String concatenation with `..`.
+- Length operator `#`.
+- Compound assignments such as `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `^=`, and concatenation assignment.
+- Type casts with `::`, optional types, function types, unions, intersections, generics, and type aliases.
+- String interpolation and generalized table iteration.
+- Luau-specific standard library additions and syntax documented by the official Luau project.
+
+**Important:** The native VM/compiler provides language syntax. The Roblox compatibility layer does not need to reimplement the parser. The bridge does need to preserve the values and semantics those scripts expect.
+
+### 3.3 Tables, iteration, and metatables
+
+Roblox scripts commonly use tables for arrays, dictionaries, records, queues, stacks, and object-like structures.
+
+Required behavior:
+
+- One-based array conventions in scripts.
+- `pairs()`, `ipairs()`, and Luau generalized iteration.
+- `next()`, `table.insert()`, `table.remove()`, `table.sort()`, `table.concat()`, and the supported table library.
+- Metamethods such as `__index`, `__newindex`, `__call`, `__tostring`, `__eq`, arithmetic metamethods, and `__iter` where supported by Luau.
+- Correct distinction between absent keys and keys whose values are false.
+- Stable behavior when tables are passed between Luau and Godot.
+
+Do not convert tables to Godot dictionaries/arrays and back on every property access. Use wrappers or identity-preserving references where necessary. Conversion should happen deliberately at API boundaries.
+
+### 3.4 Types and type checking
+
+Roblox uses Luau's gradual type system. Type annotations are primarily static-analysis metadata; they should not cause the runtime to reject valid dynamically typed code unless the project explicitly implements an optional runtime assertion.
+
+Support and test:
+
+- `--!strict`, `--!nonstrict`, and `--!nocheck` directives.
+- Inferred types and explicit annotations.
+- Optional types (`T?`), unions, intersections, literal types, and type aliases.
+- Function types and multiple return types.
+- Generic functions and generic type aliases.
+- Table types, indexer types, and structural table shapes.
+- Roblox class and datatype definitions supplied by the compatibility layer.
+- Useful diagnostics with source file, line, and column.
+
+The project should eventually ship its own Roblox-compatible type definition package (for editor completion and static analysis). Definitions must describe only APIs that exist in this runtime, with explicit markers for partial or planned APIs. Never present a stubbed type definition as proof of runtime support.
+
+### 3.5 Standard libraries and globals
+
+Use the official Luau standard libraries and expose them intentionally. Audit the environment rather than opening every host library by default.
+
+Language-level libraries to test include:
+
+- Base functions: `assert`, `error`, `getmetatable`, `ipairs`, `pairs`, `pcall`, `select`, `setmetatable`, `tonumber`, `tostring`, `type`, `typeof`, `unpack`, `xpcall`, and supported equivalents.
+- `math`, `string`, `table`, `coroutine`, `utf8`, `bit32`, and `buffer`.
+- Luau's `vector` library and native vector support, where applicable.
+- Roblox-provided globals such as `print`, `warn`, `tick`, `time`, `elapsedTime`, `wait`, `spawn`, `delay`, `typeof`, `settings`, `UserSettings`, `shared`, and `_G` only when their behavior is deliberately implemented.
+
+Some legacy Roblox globals are deprecated. Implement documented modern alternatives first; add legacy compatibility only when it is useful and safe.
+
+**Security:** Do not expose `io`, unrestricted `os`, unrestricted `debug`, native process execution, arbitrary filesystem access, or unrestricted networking to user scripts. Luau sandboxing alone is not a complete resource-control system. Add instruction/time budgets, memory limits, cancellation, and capability checks before executing untrusted scripts.
+
+## 4. Roblox script execution model
+
+A Luau VM that can run `print("hello")` is only the language foundation. Roblox scripts also depend on where they run, when they run, and what they can access.
+
+### 4.1 Script classes
+
+| Roblox script type | Expected behavior | Project requirement |
+|---|---|---|
+| `Script` | Server-side script with lifecycle controlled by its location and enabled state. | Implement server execution context and valid container rules. |
+| `LocalScript` | Client-side script with player/client-specific execution rules. | Implement client context, LocalPlayer, and valid container rules. |
+| `ModuleScript` | Returns a value through `require()`; module result is cached according to runtime/module identity rules. | Implement shared module cache per intended execution environment, circular-require handling, and error propagation. |
+| `Script` disabled / `Enabled = false` | Does not execute while disabled. | Support enable/disable and deterministic stop/restart behavior. |
+
+The runtime must define script discovery, initialization order, execution context, parent changes, destruction, error reporting, and shutdown. A script should not continue running after its owning Instance is destroyed unless Roblox semantics explicitly require otherwise.
+
+### 4.2 VM and thread ownership
+
+Do not assume one independent VM per script is equivalent to Roblox. Roblox scripts interact through shared DataModel objects and ModuleScript results within their execution environment.
+
+Define:
+
+- VM ownership and lifetime.
+- Whether scripts share a VM or use isolated threads/states.
+- How globals are scoped.
+- How a ModuleScript cache is shared.
+- How callbacks are prevented from running after their VM or Instance is destroyed.
+- How script errors are isolated so one failing script does not crash the whole game.
+- How yield/resume and event callbacks interact with the engine frame loop.
+
+Prefer a scheduler that owns resumable Luau threads. Do not block Godot's main thread with `task.wait()`, event waits, or long-running scripts.
+
+### 4.3 Scheduler and task library
+
+Implement Roblox-like scheduling rather than mapping every task call to an immediate Godot call.
+
+| API | Required semantic target |
+|---|---|
+| `task.spawn()` | Schedule/resume a function or thread promptly under the runtime scheduler. |
+| `task.defer()` | Queue work for a later scheduler resumption, not execute inline. |
+| `task.delay()` | Resume after the requested duration, subject to scheduler/frame timing. |
+| `task.wait()` | Yield the current coroutine and resume after the requested duration; return elapsed time. |
+| `task.cancel()` | Cancel a scheduled thread/task safely. |
+| `coroutine.create/resume/yield/status` | Preserve Luau coroutine semantics and integrate safely with the scheduler. |
+| `RunService.Heartbeat` | Fire once per simulation frame with delta time. |
+| `RunService.Stepped` | Provide the documented pre-physics timing and arguments. |
+| `RunService.RenderStepped` / `PreRender` | Client/render timing only; do not fire as a server event. |
+
+Use a central scheduler with explicit queues and a monotonic clock. Specify ordering and test it. Do not claim exact Roblox frame ordering until verified.
+
+## 5. Roblox DataModel and Instance API
+
+The DataModel is the source of truth. Every Roblox Instance should have:
+
+- Class name and inheritance information.
+- Name, Parent, child order, and ancestry.
+- Properties with Roblox-compatible values.
+- Attributes and tags.
+- References to other Instances.
+- Signals/events and active connections.
+- Archival metadata for properties/classes that the current runtime does not understand.
+- A safe destroyed/invalid state.
+
+### 5.1 Core Instance behavior
+
+Implement in testable increments:
+
+- `Instance.new(className, parent?)`
+- `instance:Destroy()`
+- `instance:Clone()`
+- `instance:FindFirstChild(name, recursive?)`
+- `instance:FindFirstChildOfClass(className)`
+- `instance:FindFirstChildWhichIsA(className, recursive?)`
+- `instance:WaitForChild(name, timeout?)`
+- `instance:GetChildren()`
+- `instance:GetDescendants()`
+- `instance:IsA(className)`
+- `instance:GetFullName()`
+- `instance:GetAttribute()`, `SetAttribute()`, and `GetAttributes()`
+- `instance:GetPropertyChangedSignal(property)`
+- `instance:GetDebugId()` only if a safe compatible behavior is defined.
+- `instance:ClearAllChildren()`
+- `instance:FindFirstAncestor()`, `FindFirstAncestorOfClass()`, and `FindFirstAncestorWhichIsA()`
+- `AncestryChanged`, `ChildAdded`, `ChildRemoved`, and `DescendantAdded/Removing`.
+
+The bridge must implement inheritance-aware property validation and method dispatch. Invalid property writes should produce useful errors rather than silently creating arbitrary properties, unless the property is an explicitly supported custom attribute.
+
+### 5.2 Properties and signals
+
+Property reads/writes must pass through the DataModel. The backend should subscribe to changes and update its Godot representation. Godot-side physics/input changes should update the DataModel through defined adapters.
+
+Signal requirements:
+
+- `:Connect(callback)`, `:Once(callback)` where supported, `:Wait()`, and connection `:Disconnect()`.
+- Correct connection lifetime and destroyed-instance cleanup.
+- Deterministic callback scheduling.
+- Safe handling of callbacks that destroy their source or disconnect themselves.
+- Error isolation and useful stack traces.
+
+### 5.3 Roblox datatypes
+
+These are Roblox datatypes, not simply aliases for Godot types. Implement compatible constructors, properties, operators, methods, equality, and string behavior.
+
+| Roblox datatype | Godot-side strategy |
+|---|---|
+| `Vector2`, `Vector3` | Wrapper or carefully validated native vector representation; preserve Roblox coordinate conventions and methods. |
+| `Vector2int16`, `Vector3int16` | Integer vector types with correct range/conversion semantics. |
+| `CFrame` | Dedicated transform type with position + rotation, multiplication, inverse, object/world-space conversion, interpolation, and Roblox axis conventions. |
+| `Color3` | Dedicated linear/color-space-aware value; test constructors and conversions. |
+| `BrickColor` | Roblox palette/name/number behavior; do not substitute arbitrary Godot colors. |
+| `UDim`, `UDim2` | Scale + offset values; layout resolution belongs in the GUI adapter. |
+| `Rect`, `Region3`, `Region3int16` | Compatible geometric values and operations. |
+| `Ray`, `RaycastParams`, `RaycastResult`, `OverlapParams` | Adapt to Godot physics queries while preserving Roblox filters and result fields. |
+| `Enum` | Generated/maintained enum catalog with stable names and values. |
+| `NumberRange`, `NumberSequence`, `ColorSequence` | Value types with interpolation/keypoint semantics. |
+| `DateTime`, `TweenInfo`, `PhysicalProperties`, `Faces`, `Axes` | Dedicated compatible types. |
+| `Font`, `PathWaypoint`, `DockWidgetPluginGuiInfo`, other specialized types | Implement only when the corresponding engine/API surface is supported. |
+
+**Coordinate-system warning:** Roblox and Godot use different 3D conventions in important places. Centralize conversion in one tested math adapter. Never scatter axis flips or unit conversions through individual classes.
+
+## 6. Services and API surface
+
+Services should be returned through `game:GetService(name)` and be reachable through the expected DataModel hierarchy where appropriate. A service name must not be exposed as supported until its core behavior is implemented.
+
+### 6.1 Core services: recommended priority
+
+| Service | Core compatibility target | Initial status in this repository |
+|---|---|---|
+| `Workspace` | World root, parts, raycasts, gravity, streaming-related behavior where supported. | **Planned / scaffold only** |
+| `RunService` | Frame events, client/server context flags, bind/unbind render steps. | **Planned** |
+| `Players` | Player lifecycle, LocalPlayer on clients, PlayerAdded/Removing, Character lifecycle. | **Planned** |
+| `ReplicatedStorage` | Shared replicated object container. | **Planned** |
+| `ServerStorage` | Server-only storage container. | **Planned** |
+| `ServerScriptService` | Server script container. | **Planned** |
+| `StarterPlayer` | Player script/character starter containers and settings. | **Planned** |
+| `StarterGui` | Player GUI templates and cloning behavior. | **Planned** |
+| `StarterPack` | Starter tools/backpack behavior. | **Planned** |
+| `Lighting` | Environment, time, fog, exposure, effects. | **Planned** |
+| `SoundService` | Audio configuration and sound groups. | **Planned** |
+| `TweenService` | Tween creation, playback, cancellation, easing. | **Planned** |
+| `UserInputService` | Input events and device/platform information. | **Planned** |
+| `CollectionService` | Tags, tag-added/removed signals, tagged-instance queries. | **Planned** |
+| `HttpService` | JSON encode/decode and explicitly permissioned HTTP requests. | **Planned; network capability must be restricted** |
+| `DataStoreService` | Persistent key-value data with async semantics, budgets, and error handling. | **Planned; local/cloud backend decision required** |
+| `ContextActionService` | Bind/unbind input actions and priority behavior. | **Planned** |
+| `TextService` | Text measurement/filtering only to the extent legally and technically supported. | **Planned** |
+| `TextChatService` | Chat channels, message lifecycle, and filtering policy. | **Planned** |
+| `MarketplaceService` | Do not simulate purchases or Roblox commerce; provide explicit unsupported behavior or a separate platform-neutral store API. | **Unavailable as Roblox commerce** |
+| `TeleportService` | Map to this platform's own server/session system, not Roblox teleport endpoints. | **Planned; semantics differ** |
+
+### 6.2 API areas beyond core services
+
+Track these as separate compatibility groups:
+
+- **3D world:** `BasePart`, `Part`, `MeshPart`, `Model`, `Attachment`, `Terrain`, constraints, joints, collision groups, raycasts, overlap queries, and physics properties.
+- **Characters:** `Humanoid`, `Animator`, `AnimationController`, `Tool`, `Backpack`, `SpawnLocation`, `Seat`, and `VehicleSeat`.
+- **GUI:** `ScreenGui`, `SurfaceGui`, `BillboardGui`, `Frame`, `TextLabel`, `TextButton`, `TextBox`, `ImageLabel`, `ImageButton`, scrolling/list/grid layouts, constraints, strokes, gradients, and corner styling.
+- **Audio:** `Sound`, `SoundGroup`, effects, emitters, and spatial audio.
+- **Visual effects:** `ParticleEmitter`, `Beam`, `Trail`, `Highlight`, `Atmosphere`, `Sky`, and post-processing effects.
+- **Animation:** animation assets, tracks, priorities, blending, markers, and rig compatibility.
+- **Networking:** `RemoteEvent`, `RemoteFunction`, `UnreliableRemoteEvent` where supported, `BindableEvent`, `BindableFunction`, authority, serialization, validation, and replication.
+- **Utility:** `PathfindingService`, `PhysicsService`, `Debris`, `ProximityPromptService`, `LocalizationService`, and other APIs as required by real projects.
+
+Do not create fake implementations for security-sensitive Roblox services. For example, Roblox moderation, identity, commerce, and platform account services must not be represented as if the Godot runtime can access Roblox's backend.
+
+## 7. Networking and execution authority
+
+Roblox client/server behavior is a major part of script compatibility. A local Godot-only implementation is not equivalent to Roblox multiplayer.
+
+The runtime needs explicit server and client execution contexts, with a clear authority model:
+
+- Server owns authoritative game state.
+- Clients receive only replicated state intended for them.
+- Client-to-server messages are untrusted input and must be validated.
+- Server-to-client messages are routed to the intended player/client.
+- Remote payloads use a documented serialization format and reject unsupported/cyclic values safely.
+- RemoteFunctions have request/response behavior, timeouts, and error propagation.
+- RemoteEvents must not permit clients to mutate server state by directly changing local objects.
+- Replication rules must define which properties/Instances replicate and when.
+- A standalone local session should still use the same API shape where practical, but must not pretend to provide network security.
+
+Never trust a client-provided user ID, ownership flag, role, price, or permission. The server must derive identity and authority from its own authenticated session.
+
+## 8. Mapping Roblox behavior to Godot
+
+Use adapters; avoid one-to-one assumptions.
+
+| Roblox concept | Godot implementation direction | Compatibility concern |
+|---|---|---|
+| Instance hierarchy | Project-owned DataModel graph; optional Node/resource mirrors. | Roblox identity and parenting semantics must remain authoritative. |
+| `BasePart` / `Part` | Physics/render backend nodes. | Roblox size, pivot, collision, mass, anchoring, and material semantics. |
+| `CFrame` | Dedicated math type converted to Godot transforms at backend boundary. | Axis conventions, multiplication order, rotations, pivots. |
+| `Vector3` | Compatible Luau value backed by a native vector if safe. | Roblox vector methods/operators and coordinate conventions. |
+| `Touched` | Physics contact adapter producing Roblox-style signals. | Debouncing, contact pairs, filtering, event ordering. |
+| `RunService` | Central scheduler integrated with Godot process/physics/render callbacks. | Timing and client/server distinctions. |
+| `task` | Cooperative Luau scheduler. | Yielding must not block the main thread. |
+| `TweenService` | Tween adapter using Godot interpolation/tween facilities. | Roblox easing styles, repeat/reverse, cancellation, completion signals. |
+| Roblox GUI | Custom controls/layout adapter built on Godot UI. | UDim2, anchors, scale/offset, ZIndex, clipping, automatic sizing. |
+| `Sound` | Godot audio nodes/resources. | Asset resolution, rolloff, playback state, replication. |
+| `DataStoreService` | Abstract storage interface with local and server-controlled providers. | Async behavior, budgets, retries, atomic updates, persistence. |
+| `RemoteEvent` | Authenticated network message bus. | Authority, serialization, ordering, rate limits. |
+
+### 8.1 Coordinate and physics rules
+
+Create a single documented coordinate conversion module. Test:
+
+- Roblox positive/negative axes against Godot axes.
+- Position and size conversion.
+- Rotation order and handedness.
+- `CFrame * CFrame`, `CFrame * Vector3`, `ToObjectSpace`, and `ToWorldSpace`.
+- Ray direction/length and raycast result normals.
+- Anchored/static vs unanchored/dynamic behavior.
+- Mass, friction, elasticity, collision filtering, and network ownership.
+
+Do not assume the same numeric values produce the same physical result in both engines.
+
+### 8.2 GUI layout rules
+
+Roblox GUI sizing combines scale and pixel offset. Implement `UDim`/`UDim2` as values first, then resolve them against the parent rectangle in the UI adapter.
+
+Test:
+
+- `Size`, `Position`, `AnchorPoint`, `AbsoluteSize`, `AbsolutePosition`.
+- `AutomaticSize`, `UIScale`, `UIAspectRatioConstraint`, `UISizeConstraint`.
+- `ZIndex`, `DisplayOrder`, `ClipsDescendants`, and visibility.
+- Text measurement, wrapping, rich text, font fallback, and text scaling.
+- Layout order, padding, list/grid layouts, and scrolling.
+
+## 9. Current repository implementation audit
+
+This section reflects inspection of the repository source and documentation on 2026-12-25. Recheck it after implementation changes.
+
+### 9.1 What is actually present
+
+The repository contains:
+
+- A native GDExtension class named `LuauRuntime`.
+- An `execute(source, chunk_name)` method.
+- Official Luau compile/load/execute calls in the native implementation.
+- Captured `print()` output and a returned dictionary containing `ok`, `output`, and `error`.
+- A restricted set of opened Luau libraries in the current native proof of concept.
+- Build and smoke-test workflow references in the root README.
+
+The current native implementation creates a new Luau state inside each `execute()` call, executes one chunk, and closes the state. It is therefore a **single-chunk VM proof of concept**, not yet a persistent Roblox script runtime.
+
+### 9.2 What is not yet established by the inspected implementation
+
+The current `native/luau_runtime.cpp` does not establish working support for:
+
+- `game`, `workspace`, `script`, or Roblox globals.
+- Roblox Instances or DataModel property access from Luau.
+- Roblox datatypes such as `CFrame`, `Color3`, or `UDim2`.
+- Services, script classes, ModuleScript caching, or `require()`.
+- Roblox signals, connections, or property-change notifications.
+- A resumable scheduler or Roblox `task` behavior.
+- Players, characters, physics, GUI, audio, animation, or networking.
+- Runtime instruction/memory quotas suitable for untrusted scripts.
+
+These are implementation gaps, not failures of the Luau language itself.
+
+### 9.3 Third-party research findings
+
+The following projects are research references, not automatically adopted dependencies:
+
+1. **[GodotLuau](https://github.com/Pimpoli/GodotLuau)** — a substantial Godot 4 + Luau implementation. Its README describes Roblox-like services, script types, datatypes, task scheduling, signals, GUI, character systems, and networking. It is useful for API behavior and architecture research. Its stated limitations include one VM per script/module-state behavior, local-JSON DataStore behavior, missing asset-ID downloads, and no RBXMX/XML place loading. Inspect the exact source and license before reusing any code.
+2. **[Luau GDExtension](https://github.com/fernforestgames/luau-gdextension)** — a more focused Godot 4.5+ Luau binding. Its README documents `LuaState`, compilation/execution, value conversion, callables, coroutines, sandboxing, and macOS ARM64 build presets. It does not itself implement Roblox's DataModel or Roblox services.
+3. **[Official Luau](https://github.com/luau-lang/luau)** — authoritative compiler, VM, libraries, language behavior, and license.
+4. **[Official Creator Docs source](https://github.com/Roblox/creator-docs)** — source for the modern Creator Hub documentation. Link to pages instead of copying large sections of Roblox documentation.
+
+The repository's current integration decision is to retain its own small GDExtension around official Luau and keep the DataModel/API implementation project-owned. Re-evaluate that choice with a reproducible macOS build and API test before switching dependencies. Do not vendor an entire alternative engine merely to obtain a few useful APIs.
+
+## 10. Recommended implementation roadmap
+
+Work in small, testable milestones. Do not start with hundreds of Roblox APIs at once.
+
+### Phase A — Make the language runtime persistent
+
+- Introduce a persistent VM/session object instead of creating and destroying a VM for every chunk.
+- Define script/session ownership and shutdown.
+- Add structured compile/runtime errors with chunk name and source locations.
+- Add tests for Luau syntax, strict-mode source, tables, metatables, coroutines, buffer, vector, and standard libraries.
+- Add instruction/time and memory limits before running untrusted content.
+
+**Exit criteria:** Multiple chunks can execute in the same intended environment, values survive between calls, errors are isolated, and tests run in CI.
+
+### Phase B — Bridge values safely
+
+- Implement identity-safe wrappers for Roblox Instances and datatypes.
+- Define Luau-to-Godot and Godot-to-Luau conversion rules.
+- Prevent stale object references and use-after-free.
+- Add property/method dispatch and useful error messages.
+
+**Exit criteria:** Luau can read/write a small test DataModel without bypassing the DataModel source of truth.
+
+### Phase C — Core DataModel and events
+
+- Implement Instance inheritance, parenting, lookup, clone/destroy, attributes, and tags.
+- Implement signals and connection lifetime.
+- Add `game`, `workspace`, `script`, and `Instance`.
+- Add tests for ancestry and event ordering.
+
+**Exit criteria:** Common scripts that create, find, parent, and destroy basic Instances work without GDScript translation.
+
+### Phase D — Scheduler and script lifecycle
+
+- Implement Script, LocalScript, and ModuleScript lifecycle.
+- Add shared ModuleScript cache per execution environment.
+- Add cooperative coroutine scheduling and `task`.
+- Connect RunService events to the scheduler.
+
+**Exit criteria:** Scripts can yield, wait for events, require modules, and stop safely when their owner is destroyed.
+
+### Phase E — Roblox datatypes and common services
+
+Recommended order:
+
+1. Vector2, Vector3, CFrame, Color3, BrickColor, Enum.
+2. BasePart, Part, Model, Folder, Attachment.
+3. Workspace, RunService, Players, ReplicatedStorage.
+4. Signals, raycasts, physics properties, constraints.
+5. TweenService, UserInputService, Lighting, SoundService.
+6. GUI and text components.
+7. Character/Humanoid/Animator and tools.
+
+**Exit criteria:** Each feature group has tests and a compatibility note before being exposed as supported.
+
+### Phase F — Multiplayer and persistence
+
+- Separate server and client runtimes.
+- Implement RemoteEvent/RemoteFunction with serialization, authentication, validation, and rate limits.
+- Implement replication and server authority.
+- Add storage provider abstraction and persistent server-side DataStore-like behavior.
+- Test reconnects, server shutdown, malformed payloads, and untrusted clients.
+
+**Exit criteria:** A client cannot authoritatively modify server state by changing local objects or sending unvalidated remote data.
+
+### Phase G — Compatibility hardening
+
+- Add a growing suite of real-world Luau samples.
+- Test common open-source Roblox modules only where licensing permits.
+- Add API coverage reports generated from tests.
+- Track deprecated APIs and intentional differences.
+- Test macOS, Windows, and Linux builds.
+- Keep documentation and type definitions synchronized with actual behavior.
+
+## 11. Required test suite
+
+At minimum, create automated tests for:
+
+### Language tests
+
+- Variables, functions, closures, loops, varargs, and multiple returns.
+- Tables, one-based arrays, generalized iteration, and metatables.
+- String interpolation, compound assignments, and Luau-specific syntax.
+- Strict/nonstrict/nocheck parsing and type diagnostics.
+- Standard libraries and error handling.
+- Coroutine yield/resume and cancellation.
+
+### Instance tests
+
+- Create, parent, rename, find, clone, and destroy.
+- Parent changes and ancestry events.
+- Class inheritance and `IsA()`.
+- Attribute set/get/remove.
+- Property validation and property-changed signals.
+- Destroyed references safely becoming invalid.
+
+### Scheduler tests
+
+- Spawn/defer/delay/wait ordering.
+- Delta time and elapsed-time results.
+- Event wait and cancellation.
+- Script disable/destroy behavior.
+- No main-thread blocking.
+
+### Runtime/security tests
+
+- VM shutdown while callbacks are queued.
+- Memory/instruction limit exhaustion.
+- Infinite loops and cancellation.
+- Attempts to access host filesystem/process/network APIs.
+- Invalid remote payloads and spoofed client authority.
+- Stack traces and error isolation.
+
+### Regression fixtures
+
+Keep small, redistributable Luau sample scripts in the repository. Each fixture should state which Roblox APIs it requires and which compatibility behaviors it verifies. Do not commit proprietary Roblox projects or assets.
+
+## 12. Documentation and source references
+
+The following official pages should be treated as the living language/API references. The compatibility specification should summarize behavior in original wording and link to the canonical page; do not copy Roblox's documentation wholesale.
+
+### Luau language
+
+- [Luau overview](https://create.roblox.com/docs/luau)
+- [Variables](https://create.roblox.com/docs/luau/variables)
+- [Control structures](https://create.roblox.com/docs/luau/control-structures)
+- [Functions](https://create.roblox.com/docs/luau/functions)
+- [Tables](https://create.roblox.com/docs/luau/tables)
+- [Strings](https://create.roblox.com/docs/luau/strings)
+- [Numbers](https://create.roblox.com/docs/luau/numbers)
+- [Operators](https://create.roblox.com/docs/luau/operators)
+- [Type checking](https://create.roblox.com/docs/luau/type-checking)
+- [Type coercion](https://create.roblox.com/docs/luau/type-coercion)
+- [Metatables](https://create.roblox.com/docs/luau/metatables)
+- [Coroutines](https://create.roblox.com/docs/luau/coroutines)
+- [Luau language reference](https://luau.org/)
+
+### Roblox engine APIs
+
+- [Creator Hub scripting](https://create.roblox.com/docs/scripting)
+- [Roblox Engine API reference](https://create.roblox.com/docs/reference/engine)
+- [Data types](https://create.roblox.com/docs/reference/engine/datatypes)
+- [Classes and services](https://create.roblox.com/docs/reference/engine/classes)
+- [Task library](https://create.roblox.com/docs/reference/engine/libraries/task)
+- [RunService](https://create.roblox.com/docs/reference/engine/classes/RunService)
+- [Instance](https://create.roblox.com/docs/reference/engine/classes/Instance)
+- [DataModel](https://create.roblox.com/docs/reference/engine/classes/DataModel)
+
+### Godot and implementation references
+
+- [Godot GDExtension documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdextension/index.html)
+- [godot-cpp](https://github.com/godotengine/godot-cpp)
+- [Official Luau source](https://github.com/luau-lang/luau)
+- [GodotLuau research project](https://github.com/Pimpoli/GodotLuau)
+- [Luau GDExtension research project](https://github.com/fernforestgames/luau-gdextension)
+
+---
+
+## 13. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-25 | Initial compatibility specification. Audited the current repository's native Luau proof of concept and documented language, runtime, DataModel, API, security, and implementation requirements. |
+
+**Maintenance rule:** Update the implementation audit and compatibility labels whenever code changes. A documentation change alone does not make a feature implemented.

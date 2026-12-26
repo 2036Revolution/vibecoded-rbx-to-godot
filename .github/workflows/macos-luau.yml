@@ -20,3 +20,11 @@ jobs:
         run: cmake --build build/native --target roblox_luau --parallel 2
       - name: Verify library
         run: test -f native/bin/libroblox_luau.dylib
+      - name: Download Godot 4.3
+        run: |
+          curl --fail --location --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip --output /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+      - name: Import project and load extension
+        run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --editor --path "$GITHUB_WORKSPACE" --quit
+      - name: Run Luau smoke test
+        run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/luau_extension_smoke_test.gd

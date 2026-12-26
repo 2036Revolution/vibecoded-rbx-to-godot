@@ -42,5 +42,7 @@ jobs:
           unzip -q /tmp/godot.zip -d /tmp/godot
       - name: Import project and load extension
         run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --editor --path "$GITHUB_WORKSPACE" --quit
+      - name: Run DataModel smoke test
+        run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/datamodel_smoke_test.gd
       - name: Run Luau smoke test
         run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/luau_extension_smoke_test.gd

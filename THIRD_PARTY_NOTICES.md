@@ -13,7 +13,8 @@ Before importing any code, verify the exact upstream revision and license, prese
 | [rbxm-rs](https://github.com/CraftSpider/rbxm-rs) | Rust binary Roblox model reader | MIT OR Apache-2.0 (upstream README) | Potential Rust parser reference. Upstream README lists XML support as unfinished. |
 
 | [Luau](https://github.com/luau-lang/luau) | Embedded Luau compiler and VM | MIT | Selected source dependency; not yet vendored or built into this project. Preserve upstream license and notices when integrating. |
-| [godot-cpp](https://github.com/godotengine/godot-cpp) | Official Godot GDExtension C++ bindings | MIT | Selected native binding dependency; not yet vendored or built into this project. |\n| [Three.js](https://github.com/mrdoob/three.js) | Browser 3D viewport rendering | MIT | Integrated as the pinned `three@0.170.0` npm dependency in `web-preview/`. Used only to display the supported preview geometry. |
+| [godot-cpp](https://github.com/godotengine/godot-cpp) | Official Godot GDExtension C++ bindings | MIT | Selected native binding dependency; not yet vendored or built into this project. |
+| [Three.js](https://github.com/mrdoob/three.js) | Browser 3D viewport rendering | MIT | Integrated as the pinned `three@0.170.0` npm dependency in `web-preview/`. Used only to display the supported preview geometry. |
 
 ## Attribution policy
 

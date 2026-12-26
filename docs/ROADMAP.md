@@ -65,7 +65,7 @@ The roadmap is intentionally incremental. A feature is not complete until it has
 - [ ] Implement a self-hostable runtime service for model imports.
 - [ ] Connect RBXM/RBXMX parsing to the preview service.
 - [ ] Display the Roblox-style Instance hierarchy and properties in the browser.
-- [ ] Render supported Parts and basic geometry in a browser 3D viewport.
+- [x] Render basic Part boxes in an interactive browser 3D viewport.\n- [ ] Render accurate MeshPart, wedge, and CSG geometry.
 - [ ] Add preview-session cleanup and configurable resource budgets.
 - [ ] Add end-to-end tests for upload, parsing, inspection, and rendering.
 

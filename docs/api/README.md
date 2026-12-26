@@ -11,14 +11,13 @@ These pages describe **Roblox's documented behavior** and the **compatibility re
 - [Instance:FindFirstChild()](Instance/FindFirstChild.md) — searches direct children, optionally recursively.
 - [Instance.Parent](Instance/Parent.md) — controls an Instance's position in the DataModel hierarchy.
 
-## Page conventions
+## Page layout
 
-Each API page aims to document:
-1. Roblox signature, parameters, and return value.
-2. Officially documented behavior and important edge cases.
-3. Luau usage examples.
-4. Expected behavior in this Godot compatibility runtime.
-5. Related APIs and the official source.
+Each API page starts with a **Quick guide**: what the API is for, a short Roblox example, a Godot example, and the most important thing to remember. It is designed for readers who need the answer quickly.
+
+The **Full guide** follows for readers who want the complete explanation, including the Roblox signature, parameters, return values, edge cases, code comparisons, compatibility requirements, related APIs, and official references. You can stop after the Quick guide if that is all you need.
+
+The pages do not use ADHD or advanced labels. Both sections are available to everyone.
 
 **Compatibility status:** Unless a page explicitly links to a passing implementation test, treat its Godot section as a target specification, not proof of implementation.
 

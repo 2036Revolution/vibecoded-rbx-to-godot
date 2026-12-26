@@ -82,7 +82,6 @@ export function show3DPreview(canvas, model) {
   for (const { opacity, geometryType, entries } of buckets.values()) {
     const material = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      vertexColors: true,
       transparent: opacity < 1,
       opacity,
       roughness: 0.82,

@@ -46,3 +46,18 @@ test("translates comments and flags unclosed blocks", () => {
   assert.equal(result.lines[0].code, "# hello");
   assert.match(result.lines.at(-1).note, /Unclosed while/);
 });
+
+
+test("maps task.wait with an explicit duration to an approximate Godot timer", () => {
+  const result = translate("while true do\\n    task.wait(1)\\nend");
+  assert.equal(result.code, "while true:\\n    await get_tree().create_timer(1).timeout\\n");
+  assert.equal(result.lines[1].status, "yellow");
+  assert.match(result.lines[1].note, /not identical to Roblox task.wait/);
+});
+
+test("explains why game:Destroy has no safe direct Godot mapping", () => {
+  const result = translate("game:Destroy()");
+  assert.equal(result.code, "game:Destroy()");
+  assert.equal(result.lines[0].status, "red");
+  assert.match(result.lines[0].note, /Roblox's DataModel/);
+});

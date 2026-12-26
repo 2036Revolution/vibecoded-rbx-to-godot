@@ -6,17 +6,20 @@ signal child_removed(child: RobloxInstance)
 signal parent_changed(new_parent: RobloxInstance)
 
 const CLASS_ANCESTORS := {
-	"Part": ["BasePart", "PVInstance", "Instance"],
-	"MeshPart": ["BasePart", "PVInstance", "Instance"],
-	"UnionOperation": ["PartOperation", "BasePart", "PVInstance", "Instance"],
-	"PartOperation": ["BasePart", "PVInstance", "Instance"],
+	"Part": ["FormFactorPart", "BasePart", "PVInstance", "Instance"],
+	"WedgePart": ["FormFactorPart", "BasePart", "PVInstance", "Instance"],
+	"CornerWedgePart": ["BasePart", "PVInstance", "Instance"],
+	"MeshPart": ["TriangleMeshPart", "BasePart", "PVInstance", "Instance"],
+	"UnionOperation": ["PartOperation", "TriangleMeshPart", "BasePart", "PVInstance", "Instance"],
+	"NegateOperation": ["PartOperation", "TriangleMeshPart", "BasePart", "PVInstance", "Instance"],
+	"PartOperation": ["TriangleMeshPart", "BasePart", "PVInstance", "Instance"],
 	"BasePart": ["PVInstance", "Instance"],
 	"Model": ["PVInstance", "Instance"],
 	"Folder": ["Instance"],
 	"Workspace": ["WorldRoot", "Model", "PVInstance", "Instance"],
 	"Script": ["LuaSourceContainer", "BaseScript", "Instance"],
 	"LocalScript": ["LuaSourceContainer", "BaseScript", "Instance"],
-	"ModuleScript": ["LuaSourceContainer", "BaseScript", "Instance"]
+	"ModuleScript": ["LuaSourceContainer", "Instance"]
 }
 
 var roblox_class_name: String
@@ -43,7 +46,7 @@ func set_parent(new_parent: RobloxInstance) -> bool:
 		return false
 	if new_parent == self:
 		return false
-	if new_parent != null and new_parent._is_descendant_of(self):
+	if new_parent != null and _is_ancestor_of(new_parent):
 		return false
 	if _parent == new_parent:
 		return true
@@ -168,7 +171,7 @@ func _remove_child_reference(child: RobloxInstance) -> void:
 		child_removed.emit(child)
 
 
-func _is_descendant_of(candidate: RobloxInstance) -> bool:
+func _is_ancestor_of(candidate: RobloxInstance) -> bool:
 	var current := candidate
 	while current != null:
 		if current == self:

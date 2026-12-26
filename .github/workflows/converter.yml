@@ -1,0 +1,39 @@
+name: Converter
+'on':
+  push:
+    branches: [main]
+    paths: &paths
+      - 'scripts/**'
+      - 'runtime/**'
+      - 'scenes/**'
+      - 'tests/**'
+      - 'project.godot'
+      - '.github/workflows/converter.yml'
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.7.1
+        run: |
+          curl --fail --location --retry 3 https://github.com/godotengine/godot/releases/download/4.7.1-stable/Godot_v4.7.1-stable_linux.x86_64.zip --output /tmp/godot.zip
+          echo "c7ff14fd28472c8d4f193043de30278dcf7e5241a1dcf7566b02e27addaa33ba  /tmp/godot.zip" | sha256sum -c
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          rm native/roblox_luau.gdextension # built for macOS only
+      - name: Run union smoke test
+        timeout-minutes: 3
+        run: /tmp/godot/Godot_v4.7.1-stable_linux.x86_64 --headless --path . --script res://tests/union_smoke_test.gd
+      - name: Convert a test place and play it
+        timeout-minutes: 3
+        run: /tmp/godot/Godot_v4.7.1-stable_linux.x86_64 --headless --path . --script res://tests/place_smoke_test.gd
+      - name: Convert Rojo's collection of Roblox files
+        timeout-minutes: 5
+        run: |
+          git clone --quiet https://github.com/rojo-rbx/rbx-test-files.git /tmp/files
+          git -C /tmp/files checkout --quiet ed5377b14aa6e178ed5da8cae152d7db9bf37960
+          /tmp/godot/Godot_v4.7.1-stable_linux.x86_64 --headless --path . --script res://tests/place_smoke_test.gd -- /tmp/files/models /tmp/files/places

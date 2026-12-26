@@ -104,6 +104,11 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
     // Freeze the builtin environment only after installing the host print hook.
     luaL_sandbox(state);
 
+    // The sandboxed globals are read-only. A script gets its own writable
+    // global table on top, or a plain `score = 1` would be an error.
+    lua_State *script = lua_newthread(state);
+    luaL_sandboxthread(script);
+
     size_t bytecode_size = 0;
     char *bytecode = luau_compile(
         source_utf8.get_data(),
@@ -131,7 +136,7 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
     }
 
     const int load_status = luau_load(
-        state,
+        script,
         chunk_utf8.get_data(),
         bytecode,
         bytecode_size,
@@ -141,7 +146,7 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
 
     if (load_status != 0) {
         size_t error_length = 0;
-        const char *error_text = lua_tolstring(state, -1, &error_length);
+        const char *error_text = lua_tolstring(script, -1, &error_length);
         const String error = error_text != nullptr
             ? String::utf8(error_text, static_cast<int>(error_length))
             : String("Unknown Luau bytecode loading error.");
@@ -151,10 +156,10 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
         return make_result(false, String::utf8(captured_output.c_str()), error);
     }
 
-    const int call_status = lua_pcall(state, 0, 0, 0);
+    const int call_status = lua_pcall(script, 0, 0, 0);
     if (call_status != 0) {
         size_t error_length = 0;
-        const char *error_text = lua_tolstring(state, -1, &error_length);
+        const char *error_text = lua_tolstring(script, -1, &error_length);
         const String error = error_text != nullptr
             ? String::utf8(error_text, static_cast<int>(error_length))
             : String("Unknown Luau runtime error.");

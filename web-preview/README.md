@@ -17,7 +17,7 @@ Not supported yet: accurate MeshPart/CSG geometry, asset downloads, Luau executi
 
 ## Requirements and setup
 
-- Node.js 20 or newer.
+- Node.js 22 LTS (the tested version; see `.nvmrc`).
 - Network access for the first dependency installation.
 
 From this directory:

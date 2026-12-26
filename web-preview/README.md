@@ -1,0 +1,54 @@
+# Web Preview Service
+
+This is the first browser-facing import milestone for the RBX to Godot project.
+
+## Current support
+
+- Upload binary Roblox `.rbxm` files.
+- Parse with the MIT-licensed `rbxm-parser` package (pinned to version 1.1.4).
+- Display the Instance hierarchy and stored property values.
+- Preserve Instance-reference properties as explicit preview references.
+- Show upload progress and parser errors.
+- Never execute uploaded Luau scripts.
+
+Not supported yet: `.rbxmx` XML files, 3D rendering, asset downloads, Luau execution, and full Roblox compatibility. The upstream parser supports binary RBXM only.
+
+## Requirements and setup
+
+- Node.js 20 or newer.
+- Network access for the first dependency installation.
+
+From this directory:
+
+```sh
+npm install
+npm start
+```
+
+Open http://127.0.0.1:8787.
+
+The service binds to localhost by default. Do not expose it directly to the public internet. Before network exposure, add authentication, rate limiting, process isolation, TLS through a reverse proxy, and a deliberate upload policy.
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---:|---|
+| `HOST` | `127.0.0.1` | Listen address |
+| `PORT` | `8787` | Listen port |
+| `MAX_UPLOAD_BYTES` | `268435456` | Maximum uploaded file size (256 MiB) |
+| `MAX_INSTANCES` | `200000` | Maximum number of Instances serialized |
+
+Limits can be tuned by self-hosters, but unlimited uploads are unsafe. Malformed compressed files and large models can exhaust memory or CPU. The parser currently runs in the service process; only import models from trusted sources until parser hardening and process isolation are added.
+
+## API
+
+- `GET /health` — service status.
+- `POST /api/import` — raw binary file body with `Content-Type: application/octet-stream` and `X-File-Name: model.rbxm`. Returns JSON containing roots, Instances, properties, metadata, and warnings.
+
+## Tests
+
+```sh
+npm test
+```
+
+Tests cover the preview serializer and a generated binary RBXM writer/parser round-trip. GitHub Actions runs these tests on pushes and pull requests.

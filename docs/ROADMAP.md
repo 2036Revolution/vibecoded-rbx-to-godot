@@ -1,77 +1,78 @@
-# Roadmap
+# Implementation Roadmap
 
-The roadmap is intentionally incremental. A feature is not complete until it has a reproducible test.
+The project has **three implementation phases**, in this exact order. Work in a later phase must not be treated as complete merely because it is documented or scaffolded. Every behavior needs a working implementation and reproducible tests.
 
-## Phase 0 — Repository foundation
-- [x] Establish project direction and non-goals.
-- [x] Add a minimal Godot project scaffold.
-- [x] Document the DataModel-first architecture.
-- [ ] Verify the project opens and runs on macOS.
-- [x] Evaluate existing Luau runtime projects and choose an integration (see [Luau integration decision](LUAU_INTEGRATION.md)).
+The compatibility target is original Roblox Luau scripts running with minimal or no modifications. Do not translate game scripts into GDScript.
 
-## Phase 1 — Luau proof of concept
-- [x] Add native GDExtension source for an embedded Luau VM.
-- [x] Add a macOS build script and CMake dependency setup.
-- [x] Add a smoke test for execution, print capture, syntax errors, and runtime errors.
-- [x] Build the native extension on macOS arm64 in GitHub Actions.
-- [x] Load the extension in headless Godot 4.3 and pass the Luau smoke test.
-- [ ] Define script lifecycle, scheduling, memory limits, and instruction/time budgets.
-- [ ] Add a safe yielding/resume scheduler.
+## Phase 1 — Lua / Luau language runtime
 
-## Phase 2 — Roblox DataModel
-- [x] Add an initial engine-independent Instance/DataModel skeleton.
-- [x] Add a smoke test for hierarchy, lookup, properties, attributes, and basic services.
-- [x] Run the DataModel smoke test in headless Godot CI.
-- [ ] Expand class inheritance and Roblox-compatible property behavior.
-- [ ] Implement core Instance lookup and traversal methods to Roblox behavior.
-- [ ] Implement Roblox-compatible signals and connections.
-- [ ] Add tests for parent changes, destruction, and references.
-- [ ] Bridge Luau values and RobloxInstance/DataModel objects.
+**Goal:** Finish the language foundation before implementing Roblox engine behavior.
 
-## Phase 3 — RBXM/RBXMX model loading
-- [x] Evaluate and integrate licensed parsers for binary RBXM and XML RBXMX.
-- [x] Load RBXM and RBXMX through the self-hosted web preview service.
-- [ ] Preserve unknown classes and properties where possible.
-- [x] Add fixture-based binary and XML parser tests.
-- [ ] Add public asset-ID retrieval where permitted, without personal API keys.
-- [ ] Add dependency resolution, cache controls, and download limits.
+- [x] Select and embed the official Luau compiler and VM.
+- [x] Build and load the native Luau GDExtension in macOS arm64 GitHub Actions.
+- [x] Pass the initial single-chunk smoke test (execution, print capture, syntax errors, runtime errors).
+- [ ] Pin and document the Luau version/commit used by the project.
+- [ ] Implement persistent VM/session ownership; do not create a fresh VM for every script execution.
+- [ ] Complete the Luau language feature and standard-library compatibility audit against the pinned upstream version.
+- [ ] Test Luau syntax, expressions, functions, closures, tables, metatables, iteration, multiple returns, coroutines, and language-specific features.
+- [ ] Support the Luau standard libraries and built-ins, including math, string, table, coroutine, utf8, bit32, buffer, and vector where applicable.
+- [ ] Add type-checking/tooling integration and Roblox-compatible type definitions; distinguish static analysis from runtime behavior.
+- [ ] Implement safe global environments, VM isolation, memory limits, instruction/time budgets, cancellation, and error/stack reporting.
+- [ ] Establish reliable coroutine yield/resume primitives and the language-level execution foundation.
+- [ ] Add automated conformance tests for every supported language feature and standard-library function.
+- [ ] Publish a Phase 1 compatibility report showing implemented, partial, planned, and unsupported language features.
 
-## Phase 4 — Roblox APIs and backend
-- [ ] Implement core datatypes and enums.
-- [ ] Implement selected services and events.
-- [ ] Add Part and basic geometry behavior through Godot adapters.
-- [ ] Add MeshPart and SpecialMesh support.
-- [ ] Add decals, textures, and surface appearance support.
-- [ ] Add physics and constraints incrementally.
+**Phase 1 exit gate:** The pinned Luau language/runtime feature set is implemented and tested independently of Roblox Instances, physics, and Roblox services. A basic `print()` proof of concept does not satisfy this gate.
 
-## Phase 5 — Classic Roblox appearance
-- [ ] Document pre-2022 material behavior.
-- [ ] Implement classic material mapping and texture behavior.
-- [ ] Validate tiling, scale, color tinting, and surface response.
-- [ ] Add visual regression fixtures.
-- [ ] Keep proprietary source assets out of the repository unless redistribution is authorized.
+## Phase 2 — Instances and physics
 
-## Phase 6 — Broader compatibility
-- [ ] GUI and input APIs.
-- [ ] Animation and audio.
-- [ ] Additional Roblox services.
-- [ ] Performance profiling for large models.
-- [ ] Windows and Linux builds.
+**Goal:** Build the Roblox object model and physical world that Luau scripts will later control.
 
-## Phase 7 — Browser-based model preview
-- [x] Decide on a thin browser client backed by the same compatibility core.
-- [x] Document a self-hostable preview-service architecture and resource/safety policy.
-- [x] Build the browser upload and import-progress interface for binary RBXM.
-- [x] Implement a self-hostable Node.js runtime import service.
-- [x] Connect binary RBXM parsing to the preview service.
-- [x] Add RBXMX/XML parsing.
-- [x] Display the Roblox-style Instance hierarchy and stored properties in the browser.
-- [x] Render basic Part boxes in an interactive browser 3D viewport.
-- [ ] Render accurate MeshPart, wedge, and CSG geometry.
-- [ ] Add preview-session cleanup and configurable resource budgets.
-- [x] Add end-to-end tests for upload, parsing, and inspection; browser WebGL rendering remains a manual visual check.
+- [ ] Implement the Roblox DataModel and Instance class/inheritance system.
+- [ ] Implement Instance creation, parenting, cloning, destruction, lookup, traversal, attributes, tags, and property validation.
+- [ ] Implement Roblox-compatible datatypes and operators: Vector2/3, CFrame, Color3, BrickColor, UDim/UDim2, Enum, sequences, ranges, rays, and related types.
+- [ ] Preserve Roblox object identity and references across the Luau/Godot boundary.
+- [ ] Implement BasePart, Part, Model, Folder, Attachment, MeshPart, and other foundational world classes.
+- [ ] Implement transform, coordinate-system conversion, collision, raycasts, overlap queries, and physical properties.
+- [ ] Implement assemblies, joints, Weld/WeldConstraint, Motor6D, constraints, and related physics behavior.
+- [ ] Connect the DataModel to Godot's rendering and physics backend through adapters without replacing Roblox class identity.
+- [ ] Add tests for properties, parenting, lifecycle, transforms, collision, joints, constraints, and physics behavior.
 
-## Out of scope initially
-- Full-place RBXL / RBXLX loading.
-- Automatic Luau-to-GDScript translation.
-- Complete Roblox engine parity.
+**Phase 2 exit gate:** Instances and their core physical behavior work independently and can be manipulated through a tested native/Godot bridge. Merely parsing or displaying model hierarchy does not satisfy this gate.
+
+## Phase 3 — Roblox systems and tasks
+
+**Goal:** Implement the Roblox execution environment and broader engine APIs on top of the completed language and Instance/physics foundations.
+
+- [ ] Implement Roblox globals and environment objects such as `game`, `workspace`, `script`, `shared`, and supported legacy globals.
+- [ ] Implement Script, LocalScript, and ModuleScript lifecycle, execution contexts, `require()` caching, and module error behavior.
+- [ ] Implement signals, events, connections, callback lifetime, and property-change notifications.
+- [ ] Implement the Roblox task library and scheduler: `task.spawn`, `task.defer`, `task.delay`, `task.wait`, and `task.cancel`.
+- [ ] Integrate RunService frame events and coroutine scheduling without blocking the Godot main thread.
+- [ ] Implement core services such as Workspace, Players, ReplicatedStorage, RunService, TweenService, UserInputService, CollectionService, Lighting, SoundService, and HttpService with explicit capability limits.
+- [ ] Implement GUI, input, tools, characters, animation, audio, visual effects, and other selected Roblox systems.
+- [ ] Implement RemoteEvent, RemoteFunction, networking, replication, and server/client execution boundaries.
+- [ ] Implement persistence/DataStore-like behavior and platform-neutral equivalents for Roblox-owned backend services where appropriate.
+- [ ] Add compatibility tests using real-world Roblox Luau scripts and imported RBXM/RBXMX fixtures.
+- [ ] Maintain an API coverage report; never label a service or member implemented without behavior tests.
+
+**Phase 3 exit gate:** Common Roblox scripts can execute against the implemented systems with documented, tested compatibility and clearly reported gaps.
+
+## Cross-cutting work (not a fourth implementation phase)
+
+These tasks support the three phases but do not change their order:
+
+- [x] Establish the Godot project and initial DataModel scaffold.
+- [x] Add binary RBXM and XML RBXMX parsing/inspection foundations.
+- [x] Add the browser-based model preview and basic primitive rendering.
+- [ ] Preserve unknown model classes/properties and improve import fidelity.
+- [ ] Improve MeshPart, wedge, union/CSG, material, texture, and asset rendering.
+- [ ] Keep the browser preview, native Godot runtime, and import pipeline aligned on the same compatibility model.
+- [ ] Validate macOS first, then add Windows/Linux support.
+- [ ] Keep third-party licenses, security boundaries, and asset permissions documented.
+
+## Current overall status
+
+**Phase 1 is in progress, not complete.** The current native Luau integration is a single-chunk proof of concept. It does not yet provide persistent sessions or full Luau compatibility. Phase 2 has preliminary DataModel scaffolding, and the browser preview can inspect basic RBXM/RBXMX content, but those foundations do not mean Phase 2 is complete. Phase 3 has not begun as a full implementation phase.
+
+See [the detailed Luau and Roblox compatibility specification](ROBLOX_LUAU_GODOT_COMPATIBILITY.md) and [the native Luau integration decision](LUAU_INTEGRATION.md).

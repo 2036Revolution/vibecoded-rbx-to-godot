@@ -51,6 +51,38 @@ Roblox documents special handling for reference properties in cloned objects:
 
 This matters for properties such as `ObjectValue.Value` and must not be replaced with a blanket rule that all references point to originals or all point to copies.
 
+## Roblox Luau vs. Godot GDScript
+
+**Roblox Luau:**
+
+```lua
+local original = workspace:FindFirstChild("Tree")
+if original then
+    local copy = original:Clone()
+    if copy then
+        copy.Parent = workspace
+    end
+end
+```
+
+**Godot 4 GDScript (native Node example):**
+
+```gdscript
+var original := get_node_or_null("Tree")
+if original:
+    var copy := original.duplicate()
+    add_child(copy)
+```
+
+| Roblox | Godot | Compatibility note |
+|---|---|---|
+| `Instance:Clone()` | `Node.duplicate()` | Both create a copy of an object hierarchy, but their rules differ. |
+| `Archivable` | No direct equivalent | Must be implemented by the Instance layer. |
+| Clone root starts with `Parent = nil` | Duplicated Node is initially detached | Add it to the scene tree explicitly. |
+| Roblox reference remapping rules | Godot resource/node duplication flags and ownership rules | Explicit compatibility logic and tests are required. |
+
+The GDScript snippet shows a basic scene-tree duplicate, not a complete Roblox clone implementation. The compatibility layer must enforce Archivable behavior, Roblox reference remapping, supported-property rules, and detached-root semantics.
+
 ## Godot compatibility requirements
 
 A compatible clone operation should:

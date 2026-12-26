@@ -49,8 +49,8 @@ test("translates comments and flags unclosed blocks", () => {
 
 
 test("maps task.wait with an explicit duration to an approximate Godot timer", () => {
-  const result = translate("while true do\\n    task.wait(1)\\nend");
-  assert.equal(result.code, "while true:\\n    await get_tree().create_timer(1).timeout\\n");
+  const result = translate("while true do\n    task.wait(1)\nend");
+  assert.equal(result.code, "while true:\n    await get_tree().create_timer(1).timeout\n");
   assert.equal(result.lines[1].status, "yellow");
   assert.match(result.lines[1].note, /not identical to Roblox task.wait/);
 });

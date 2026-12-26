@@ -1,0 +1,32 @@
+name: Web preview parser
+'on':
+  push:
+    branches: [main]
+    paths:
+      - 'web-preview/**'
+      - '.github/workflows/web-preview.yml'
+  pull_request:
+    paths:
+      - 'web-preview/**'
+      - '.github/workflows/web-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install parser dependency
+        working-directory: web-preview
+        run: npm install --no-package-lock --ignore-scripts
+      - name: Run preview tests
+        working-directory: web-preview
+        run: npm test
+      - name: Check JavaScript syntax
+        working-directory: web-preview
+        run: node --check server.mjs && node --check public/app.js

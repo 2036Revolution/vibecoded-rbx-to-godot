@@ -68,6 +68,8 @@ godot --headless --path . --script res://tests/luau_extension_smoke_test.gd
 
 See [the detailed native build guide](docs/LUAU_NATIVE_BUILD.md).
 
+For the language/API compatibility target and implementation status, see the [Roblox Luau → Godot compatibility specification](docs/ROBLOX_LUAU_GODOT_COMPATIBILITY.md).
+
 ## Planned compatibility layers
 
 1. **Roblox DataModel** — an engine-independent representation of Instances, properties, parent/child relationships, attributes, and references.

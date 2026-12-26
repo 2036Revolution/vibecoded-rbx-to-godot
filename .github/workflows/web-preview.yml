@@ -23,7 +23,7 @@ jobs:
           node-version: 22
       - name: Install parser dependency
         working-directory: web-preview
-        run: npm install --no-package-lock --ignore-scripts
+        run: npm install --no-package-lock
       - name: Run preview tests
         working-directory: web-preview
         run: npm test

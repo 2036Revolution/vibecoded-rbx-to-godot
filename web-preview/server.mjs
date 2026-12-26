@@ -30,11 +30,19 @@ async function readBody(req) {
   return Buffer.concat(chunks, size);
 }
 async function staticFile(pathname, res) {
-  const names = { "/": "index.html", "/app.js": "app.js", "/styles.css": "styles.css" };
-  const name = names[pathname];
-  if (!name) return false;
-  const body = await readFile(new URL(name, WEB_ROOT));
-  const type = name.endsWith(".js") ? "text/javascript; charset=utf-8" : name.endsWith(".css") ? "text/css; charset=utf-8" : "text/html; charset=utf-8";
+  const files = {
+    "/": { url: new URL("index.html", WEB_ROOT), type: "text/html; charset=utf-8" },
+    "/app.js": { url: new URL("app.js", WEB_ROOT), type: "text/javascript; charset=utf-8" },
+    "/styles.css": { url: new URL("styles.css", WEB_ROOT), type: "text/css; charset=utf-8" },
+    "/viewport.js": { url: new URL("viewport.js", WEB_ROOT), type: "text/javascript; charset=utf-8" },
+    "/preview-geometry.mjs": { url: new URL("../src/preview-geometry.mjs", import.meta.url), type: "text/javascript; charset=utf-8" },
+    "/three.module.js": { url: new URL("./node_modules/three/build/three.module.js", import.meta.url), type: "text/javascript; charset=utf-8" },
+    "/three.core.js": { url: new URL("./node_modules/three/build/three.core.js", import.meta.url), type: "text/javascript; charset=utf-8" }
+  };
+  const file = files[pathname];
+  if (!file) return false;
+  const body = await readFile(file.url);
+  const type = file.type;
   res.writeHead(200, {
     "content-type": type, "cache-control": "no-cache", "x-content-type-options": "nosniff",
     "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"

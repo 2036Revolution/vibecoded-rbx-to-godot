@@ -3,7 +3,23 @@ name: macOS Luau extension
   push:
     branches:
       - main
+    paths:
+      - 'CMakeLists.txt'
+      - 'native/**'
+      - 'scripts/build_luau_extension.sh'
+      - 'project.godot'
+      - 'tests/luau_extension_smoke_test.gd'
+      - 'docs/LUAU_NATIVE_BUILD.md'
+      - '.github/workflows/macos-luau.yml'
   pull_request:
+    paths:
+      - 'CMakeLists.txt'
+      - 'native/**'
+      - 'scripts/build_luau_extension.sh'
+      - 'project.godot'
+      - 'tests/luau_extension_smoke_test.gd'
+      - 'docs/LUAU_NATIVE_BUILD.md'
+      - '.github/workflows/macos-luau.yml'
   workflow_dispatch:
 permissions:
   contents: read

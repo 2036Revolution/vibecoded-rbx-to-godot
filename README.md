@@ -121,3 +121,10 @@ The project code is intended to use the MIT License. Third-party dependencies an
 ## Browser-based model preview
 
 The browser preview in `web-preview/` supports `.rbxm` and `.rbxmx` model inspection, an Instance Explorer, property display, and an interactive 3D preview. A browser-only GitHub Pages build is being added at https://2036revolution.github.io/vibecoded-rbx-to-godot/; enable Pages once in repository Settings → Pages → GitHub Actions to publish it. The viewport now renders Block, Ball, Cylinder, and WedgePart primitives; MeshParts, CornerWedgeParts, and unions remain approximate. Files are parsed locally in the visitor's browser and are not uploaded. A separate Node.js 22 self-hosted version remains available. MeshParts, wedges, and unions are approximate boxes; accurate mesh/CSG rendering, asset resolution, and the Godot runtime bridge remain future work. See [the web preview guide](web-preview/README.md), [architecture](docs/WEB_PREVIEW.md), and [roadmap](docs/ROADMAP.md).
+
+
+## Official Roblox and Luau documentation sources
+
+The compatibility target is researched against the official [Roblox Engine API Reference](https://create.roblox.com/docs/reference/engine), including its linked class, datatype, enum, global, and library pages. The [Engine API documentation index](https://create.roblox.com/docs/reference/engine/llms.txt) helps navigate the full reference hierarchy. Other primary sources include [Roblox Creator Hub](https://create.roblox.com/docs/), [Roblox](https://www.roblox.com/), [Luau documentation](https://luau.org/), and the [official Luau source repository](https://github.com/luau-lang/luau).
+
+These are research and compatibility references, not claims of affiliation or endorsement. Roblox and Luau are trademarks of Roblox Corporation. This is an independent project and is not affiliated with or endorsed by Roblox Corporation. See [third-party notices and research references](THIRD_PARTY_NOTICES.md) for attribution and dependency status.

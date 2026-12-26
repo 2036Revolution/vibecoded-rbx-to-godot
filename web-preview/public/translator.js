@@ -95,6 +95,19 @@
         add(pad + "var " + converted, "yellow", "local becomes var; scope and inferred typing may differ");
         continue;
       }
+      if ((match = trimmed.match(/^task\.wait\(\s*(.*?)\s*\)\s*$/))) {
+        if (!match[1]) {
+          add(raw, "red", "task.wait() has frame/yield timing semantics; provide an explicit duration for the current timer mapping");
+        } else {
+          add(pad + "await get_tree().create_timer(" + convertExpression(match[1]) + ").timeout", "yellow",
+            "Approximation: requires a Node script with SceneTree access; Godot timer scheduling is not identical to Roblox task.wait");
+        }
+        continue;
+      }
+      if (/^game\s*:\s*Destroy\s*\(\s*\)\s*$/.test(trimmed)) {
+        add(raw, "red", "game is Roblox's DataModel, not the Godot SceneTree or a Node; no safe direct equivalent is assumed");
+        continue;
+      }
       if (/^repeat\b/.test(trimmed) || /^until\b/.test(trimmed)) {
         add(raw, "red", "repeat/until needs a control-flow rewrite and is intentionally not guessed"); continue;
       }

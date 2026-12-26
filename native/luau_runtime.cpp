@@ -115,7 +115,7 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
     if (bytecode == nullptr || bytecode_size == 0) {
         active_output = nullptr;
         if (bytecode != nullptr) {
-            free(bytecode);
+            std::free(bytecode);
         }
         lua_close(state);
         return make_result(false, String::utf8(captured_output.c_str()), "Luau compiler returned empty bytecode.");
@@ -124,7 +124,7 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
     // Luau compiler errors are returned as a zero byte followed by a message.
     if (bytecode[0] == 0) {
         const String compiler_error = String::utf8(bytecode + 1);
-        free(bytecode);
+        std::free(bytecode);
         active_output = nullptr;
         lua_close(state);
         return make_result(false, String::utf8(captured_output.c_str()), compiler_error);
@@ -137,7 +137,7 @@ Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) 
         bytecode_size,
         0
     );
-    free(bytecode);
+    std::free(bytecode);
 
     if (load_status != 0) {
         size_t error_length = 0;

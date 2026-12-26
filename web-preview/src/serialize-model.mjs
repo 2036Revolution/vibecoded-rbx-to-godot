@@ -11,11 +11,16 @@ function valueToJson(value, ids, depth = 0, seen = new WeakSet()) {
   if (depth >= MAX_DEPTH) return "[Maximum serialization depth reached]";
   if (seen.has(value)) return "[Circular reference]";
   seen.add(value);
-  if (Array.isArray(value)) return value.slice(0, MAX_ITEMS).map(v => valueToJson(v, ids, depth + 1, seen));
+  if (Array.isArray(value)) {
+    const out = value.slice(0, MAX_ITEMS).map(v => valueToJson(v, ids, depth + 1, seen));
+    seen.delete(value);
+    return out;
+  }
   const out = {};
   for (const [key, child] of Object.entries(value).slice(0, MAX_ITEMS)) {
     if (typeof child !== "function") out[key] = valueToJson(child, ids, depth + 1, seen);
   }
+  seen.delete(value);
   return out;
 }
 function collect(roots, maxInstances) {

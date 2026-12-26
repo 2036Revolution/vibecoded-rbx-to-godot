@@ -20,7 +20,7 @@ Browser preview limits:
 - Scripts are displayed as data only and are never executed.
 - Binary RBXM decoding uses an older upstream browser parser; some newer or uncommon property types may be omitted.
 - RBXMX parsing validates XML and rejects DTD/custom entity declarations.
-- MeshParts, wedges, and unions remain approximate boxes. Asset loading and complete Roblox rendering are not implemented.
+- Ball, Cylinder, Block, and WedgePart primitives have dedicated preview geometry. MeshParts, CornerWedgeParts, and unions remain approximate boxes. The renderer borrows feature direction from Studio Lite, but does not copy its excluded/unlicensed mesh parser or camera files. Asset loading and complete Roblox rendering are not implemented.
 
 GitHub Pages is static hosting: there is no server-side upload API or persistent model storage. The file is processed locally in the browser.
 

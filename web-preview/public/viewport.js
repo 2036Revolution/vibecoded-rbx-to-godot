@@ -16,8 +16,7 @@ export function show3DPreview(canvas, model) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   } catch (error) {
-    const status = document.querySelector("#viewport-status");
-    status.textContent = "WebGL is unavailable in this browser.";
+    document.querySelector("#viewport-status").textContent = "WebGL is unavailable in this browser.";
     console.warn("3D preview unavailable:", error);
     return () => {};
   }
@@ -32,34 +31,53 @@ export function show3DPreview(canvas, model) {
   const objectGroup = new THREE.Group();
   scene.add(objectGroup);
   const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+  const buckets = new Map();
   const materials = [];
-  const objects = [];
 
   for (const part of parts) {
+    const opacity = Math.round(part.opacity * 10) / 10;
+    if (!buckets.has(opacity)) buckets.set(opacity, []);
+    const orientation = part.orientation;
+    const rotationMatrix = new THREE.Matrix4().set(
+      orientation[0], orientation[1], orientation[2], 0,
+      orientation[3], orientation[4], orientation[5], 0,
+      orientation[6], orientation[7], orientation[8], 0,
+      0, 0, 0, 1
+    );
+    const quaternion = new THREE.Quaternion().setFromRotationMatrix(rotationMatrix);
+    const matrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(part.position.X, part.position.Y, part.position.Z),
+      quaternion,
+      new THREE.Vector3(part.size.X, part.size.Y, part.size.Z)
+    );
+    buckets.get(opacity).push({
+      matrix,
+      color: new THREE.Color(part.color.R, part.color.G, part.color.B)
+    });
+  }
+
+  for (const [opacity, entries] of buckets) {
     const material = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(part.color.R, part.color.G, part.color.B),
-      transparent: part.opacity < 1,
-      opacity: part.opacity,
+      color: 0xffffff,
+      vertexColors: true,
+      transparent: opacity < 1,
+      opacity,
       roughness: 0.82,
       metalness: 0
     });
     materials.push(material);
-    const mesh = new THREE.Mesh(boxGeometry, material);
-    mesh.scale.set(part.size.X, part.size.Y, part.size.Z);
-    mesh.position.set(part.position.X, part.position.Y, part.position.Z);
-    const m = part.orientation;
-    const rotation = new THREE.Matrix4().set(
-      m[0],m[1],m[2],0,
-      m[3],m[4],m[5],0,
-      m[6],m[7],m[8],0,
-      0,0,0,1
-    );
-    mesh.quaternion.setFromRotationMatrix(rotation);
-    mesh.userData.label = part.name + " (" + part.className + ")";
+    const mesh = new THREE.InstancedMesh(boxGeometry, material, entries.length);
+    for (let index = 0; index < entries.length; index++) {
+      mesh.setMatrixAt(index, entries[index].matrix);
+      mesh.setColorAt(index, entries[index].color);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingBox();
     objectGroup.add(mesh);
-    objects.push(mesh);
   }
 
+  objectGroup.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(objectGroup);
   if (!bounds.isEmpty()) {
     bounds.getCenter(target);
@@ -74,7 +92,8 @@ export function show3DPreview(canvas, model) {
   let phi = Math.PI / 3.1;
   let distance = camera.position.distanceTo(target);
   let dragging = false;
-  let lastX = 0, lastY = 0;
+  let lastX = 0;
+  let lastY = 0;
 
   function render() {
     const sinPhi = Math.sin(phi);
@@ -91,20 +110,28 @@ export function show3DPreview(canvas, model) {
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
-
   function pointerDown(event) {
-    dragging = true; lastX = event.clientX; lastY = event.clientY;
+    dragging = true;
+    lastX = event.clientX;
+    lastY = event.clientY;
     canvas.setPointerCapture(event.pointerId);
   }
   function pointerMove(event) {
     if (!dragging) return;
     theta -= (event.clientX - lastX) * 0.008;
     phi = Math.max(0.08, Math.min(Math.PI - 0.08, phi + (event.clientY - lastY) * 0.008));
-    lastX = event.clientX; lastY = event.clientY; render();
+    lastX = event.clientX;
+    lastY = event.clientY;
+    render();
   }
   function pointerUp() { dragging = false; }
-  function wheel(event) { event.preventDefault(); distance = Math.max(3, Math.min(5000, distance * Math.exp(event.deltaY * 0.001))); render(); }
+  function wheel(event) {
+    event.preventDefault();
+    distance = Math.max(3, Math.min(5000, distance * Math.exp(event.deltaY * 0.001)));
+    render();
+  }
   function resize() { render(); }
+
   canvas.addEventListener("pointerdown", pointerDown);
   canvas.addEventListener("pointermove", pointerMove);
   canvas.addEventListener("pointerup", pointerUp);
@@ -114,7 +141,7 @@ export function show3DPreview(canvas, model) {
   render();
 
   const status = document.querySelector("#viewport-status");
-  status.textContent = parts.length + " parts shown" + (approximateCount ? " · " + approximateCount + " approximate boxes" : "");
+  status.textContent = parts.length.toLocaleString() + " parts shown" + (approximateCount ? " · " + approximateCount.toLocaleString() + " approximate boxes" : "");
   if (!parts.length) status.textContent = "No supported 3D parts found in this model.";
 
   activeCleanup = () => {

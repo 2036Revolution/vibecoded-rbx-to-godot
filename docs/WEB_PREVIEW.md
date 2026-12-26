@@ -17,7 +17,7 @@ Use a thin browser client backed by the same project-owned compatibility core.
 
 The current native Luau GDExtension is a desktop/server native library. It cannot simply be loaded by an ordinary browser page. Do not ship the macOS dylib to the browser or pretend it is a WebAssembly build. If a browser-native runtime is evaluated later, it must be built deliberately for WebAssembly and share the same tested source and semantics where practical.
 
-## Implemented first milestone (binary RBXM inspection)
+## Implemented first milestone (RBXM/RBXMX inspection)
 
 The `web-preview/` directory now contains a self-hostable Node.js service, a browser upload page with progress, an Instance tree, a stored-property inspector, a Three.js viewport for basic Part boxes, and an adapter around the MIT-licensed `rbxm-parser@1.1.4` package. The service accepts binary `.rbxm` and XML `.rbxmx` uploads. It does not execute scripts. Automated tests cover model serialization and a generated RBXM parser round-trip; the GitHub Actions workflow is responsible for validating the dependency and tests.
 
@@ -58,4 +58,4 @@ The runtime service must be separable from the browser client and documented for
 - Godot backend adapters for Parts and model rendering do not exist yet; the browser viewport is a preview-only renderer.
 - The current native extension has only had a native compile verified; Godot load and smoke-test CI is still pending.
 
-The binary RBXM inspection preview and basic Part-box viewport are implemented, with automated parser round-trip and HTTP upload tests. The renderer is intentionally approximate: MeshParts, wedges, and unions are boxes, not their true geometry. Asset resolution, accurate MeshPart/CSG geometry, script execution, and the Godot bridge remain pending.
+The RBXM/RBXMX inspection preview and basic Part-box viewport are implemented, with automated binary parser round-trip, XML parser, and HTTP upload tests. The renderer is intentionally approximate: MeshParts, wedges, and unions are boxes, not their true geometry. Asset resolution, accurate MeshPart/CSG geometry, script execution, and the Godot bridge remain pending.

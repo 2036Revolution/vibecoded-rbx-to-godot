@@ -1,0 +1,71 @@
+name: Deploy browser preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web-preview/**"
+      - ".github/workflows/github-pages.yml"
+      - "THIRD_PARTY_NOTICES.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install preview dependencies
+        working-directory: web-preview
+        run: npm ci
+      - name: Assemble static browser app
+        working-directory: web-preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/vendor
+          cp -R public/. dist/
+          cp src/preview-geometry.mjs dist/preview-geometry.mjs
+          cp node_modules/three/build/three.module.js dist/three.module.js
+          sed -i 's|/styles.css|./styles.css|g; s|/app.js|./app.bundle.js|g' dist/index.html
+          npx --yes esbuild@0.24.2 public/pages-app.js --bundle --format=esm --outfile=dist/app.bundle.js --external:./viewport.js --external:./vendor/rbxBinaryParser.js
+          cp public/viewport.js dist/viewport.js
+          sed -i 's|"/three.module.js"|"./three.module.js"|; s|"/preview-geometry.mjs"|"./preview-geometry.mjs"|' dist/viewport.js
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/MrSprinkleToes/rbxBinaryParser/6e9f3a835054bb39ff442d5d830b0c4ac369dea2/dist/client/rbxBinaryParser.js" -o dist/vendor/rbxBinaryParser.js
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/MrSprinkleToes/rbxBinaryParser/6e9f3a835054bb39ff442d5d830b0c4ac369dea2/LICENSE.txt" -o dist/vendor/RBINARY-PARSER-LICENSE.txt
+          touch dist/.nojekyll
+          test -s dist/index.html
+          test -s dist/app.bundle.js
+          test -s dist/vendor/rbxBinaryParser.js
+          node --check dist/app.bundle.js
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-preview/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

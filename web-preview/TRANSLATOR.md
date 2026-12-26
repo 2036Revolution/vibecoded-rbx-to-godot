@@ -1,6 +1,8 @@
 # Luau → GDScript Translator
 
-This is an offline, deterministic browser tool. It has no AI/API dependency and does not upload source code.
+> **Unofficial and experimental:** This is not an official Roblox or Godot tool, is not endorsed or certified by either project, and is not guaranteed to produce correct, complete, or valid GDScript. It is not a replacement for official tools. Color labels describe only local rule matching; they do not certify correctness. Always review, validate, and test the result yourself.
+
+The current translator is an offline, deterministic browser tool. It has no AI/API dependency and does not upload source code.
 
 ## Live behavior
 
@@ -18,3 +20,7 @@ The output refreshes on every input edit and also has a Translate now button. Gr
 Unsupported constructs (including `for`, `repeat/until`, method declarations, and unimplemented Roblox APIs such as `task.wait`, `game`, `workspace`, `Instance`, and Roblox datatypes) are not guessed or silently replaced. They remain unchanged and are marked red.
 
 This is not a full Luau parser, GDScript compiler, or complete translator. Green means syntax mapping only, not that the complete script has been tested. The repository's unofficial compatibility/API documentation is the reference; it does not justify inventing missing mappings.
+
+## Optional AI-assisted mode (future option)
+
+An AI agent may be offered as an optional second mode only if a genuinely free option is available. The offline rule-based translator must continue to work without it. Do not silently send source code to a hosted service: any future hosted AI mode must clearly identify the provider, explain that code leaves the browser, and require the user to opt in. Do not add a paid API, subscription, or API-key requirement by default. A local model could be considered separately, but it may require substantial disk space and computing resources. No AI mode is currently implemented.

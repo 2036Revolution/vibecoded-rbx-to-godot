@@ -28,9 +28,9 @@ test("translates local declarations but flags approximation", () => {
   assert.equal(result.lines[0].status, "yellow");
 });
 
-test("does not alter strings or translate unsupported Roblox APIs", () => {
-  const result = translate('print("nil ~= ..")\ntask.wait(1)');
-  assert.equal(result.code, 'print("nil ~= ..")\ntask.wait(1)');
+test("does not alter strings or guess unsupported Roblox APIs", () => {
+  const result = translate('print("nil ~= ..")\ngame:GetService("Players")');
+  assert.equal(result.code, 'print("nil ~= ..")\ngame:GetService("Players")');
   assert.equal(result.lines[0].status, "green");
   assert.equal(result.lines[1].status, "red");
 });
@@ -60,4 +60,25 @@ test("explains why game:Destroy has no safe direct Godot mapping", () => {
   assert.equal(result.code, "game:Destroy()");
   assert.equal(result.lines[0].status, "red");
   assert.match(result.lines[0].note, /Roblox's DataModel/);
+});
+
+
+test("maps task.wait duration using the documented SceneTree timer pattern", () => {
+  const result = translate("task.wait(1)");
+  assert.equal(result.code, "await get_tree().create_timer(1).timeout");
+  assert.equal(result.lines[0].status, "yellow");
+  assert.match(result.lines[0].note, /not identical to Roblox task.wait/);
+});
+
+test("maps object Destroy only as an approximate Node queue_free call", () => {
+  const result = translate("part:Destroy()");
+  assert.equal(result.code, "part.queue_free()");
+  assert.equal(result.lines[0].status, "yellow");
+  assert.match(result.lines[0].note, /only valid when this variable refers to a Godot Node/);
+});
+
+test("does not map game:Destroy to queue_free", () => {
+  const result = translate("game:Destroy()");
+  assert.equal(result.code, "game:Destroy()");
+  assert.equal(result.lines[0].status, "red");
 });

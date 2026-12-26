@@ -5,6 +5,12 @@ The preview has two ways to run:
 - **GitHub Pages:** browser-only public viewer. No Node server, local install, upload server, or account required. The selected model stays in the browser.
 - **Self-hosted Node service:** retains the existing server-side parser and local upload API.
 
+## Luau → GDScript Translator
+
+Open `public/translator.html` in a browser, or use the **Luau → GDScript Translator** link on the browser preview. It is an offline, deterministic experiment: no AI/API key, no network requests, and no source upload. It recognizes only a small set of explicitly coded syntax mappings. Green = direct syntax mapping, yellow = approximate mapping, red = unchanged/untranslated. See [the translator guide](TRANSLATOR.md). Unsupported Roblox APIs are not guessed or replaced.
+
+The self-hosted server also serves `/translator.html` and `/translator.js`.
+
 ## GitHub Pages browser viewer
 
 After enabling GitHub Pages for this repository (Settings → Pages → Source: **GitHub Actions**), every push affecting `web-preview/` triggers deployment.

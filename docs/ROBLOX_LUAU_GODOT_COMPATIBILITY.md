@@ -1015,7 +1015,7 @@ Use this order when sources disagree:
 - [Task Library - Now Available!](https://devforum.roblox.com/t/task-library-now-available/1387845)
 - [Luau Recap: May 2022](https://devforum.roblox.com/t/luau-recap-may-2022/1818869)
 - [Keeping your Game Secure: Protecting Remotes](https://devforum.roblox.com/t/keeping-your-game-secure-part-1-protecting-remotes/2788472)
-- [CFrames Explained](https://devforum.roblox.com/t/cframes-explained-a-visual-crash-course-from-basics-to-motors6ds/4608637)
+- [CFrames Explained](https://devforum.roblox.com/t/cframes-explained-a-visual-crash-course-from-basics-to-motor6ds/4608637)
 - [Multiplying CFrames](https://devforum.roblox.com/t/multiplying-cframes-is-surprisingly-simple-just-relative-movement-and-rotation/4031202)
 - [UDim2 and AnchorPoint](https://devforum.roblox.com/t/udim2-anchorpoint-making-sense-of-positioning-ui-on-roblox-hint-youre-using-scale-wrong/2999646)
 - [Creator Marketplace: Improving Model Safety](https://devforum.roblox.com/t/creator-marketplace-improving-model-safety/1795854)

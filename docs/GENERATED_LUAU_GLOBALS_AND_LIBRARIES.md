@@ -98,3 +98,28 @@ Source: [libraries/vector.yaml](https://github.com/Roblox/creator-docs/blob/main
 - Roblox globals such as `game`, `workspace`, `script`, `plugin`, `shared`, `Enum`, `Instance`, `task`, `typeof` and `warn` are engine/runtime facilities and need context-aware adapters.
 - Scheduler functions (`task.spawn`, `task.defer`, `task.delay`, `task.wait`, `task.cancel`) must cooperate with Luau coroutines and Godot's frame loop without blocking it.
 - Each listed function needs a runtime registration test and behavioral conformance tests against the pinned Luau release.
+
+## Godot-side implementation targets
+
+| Luau API group | Godot-side mapping | Rule |
+|---|---|---|
+| Lua globals (assert, error, pcall, xpcall, type, tostring, pairs, ipairs, next, select, rawget/rawset, metatables, etc.) | Official Luau VM runtime | Keep native Luau behavior; do not translate into GDScript equivalents. |
+| math | Luau VM math library; Godot math primitives may back verified operations | Test rounding, numeric precision, NaN/infinity, radians and random behavior. |
+| string | Luau byte-string/pattern implementation | Do not substitute Godot Unicode String or PCRE semantics. |
+| table | Luau table implementation | Do not substitute Godot Array/Dictionary; preserve identity, metatables and nil behavior. |
+| coroutine | Luau coroutine engine + cooperative scheduler | Never equate Luau coroutines with Godot Threads. |
+| utf8 | Luau UTF-8 library | Preserve byte offsets and invalid-sequence behavior. |
+| bit32 | Fixed-width 32-bit adapter or native Luau implementation | Preserve unsigned masking and shift behavior. |
+| buffer | Bounds-checked PackedByteArray-backed userdata | Preserve byte order, bit offsets, binary strings and bounds errors. |
+| debug | Restricted Luau VM diagnostics | Never expose host process or unrestricted Godot internals. |
+| os | Luau-compatible time/date adapter | Respect Roblox sandbox restrictions and documented supported members. |
+| vector | Luau vector value implementation | Do not conflate native Luau vector with Roblox Vector2/Vector3. |
+| task | Luau coroutine scheduler integrated with Godot frame/timer events | Preserve spawn/defer/delay/wait/cancel semantics without blocking frames. |
+| Roblox globals: game/workspace/script | DataModel and script-context registry | Stable Roblox Instance identity and context-specific references. |
+| Roblox globals: Instance.new | DataModel class factory | Roblox class defaults, identity, parenting and creatability checks. |
+| Roblox globals: typeof | Roblox-aware type dispatcher | Return Roblox/Luau types rather than Godot Variant type names. |
+| Roblox globals: print/warn | Structured runtime logging | Preserve arguments and severity; attach script/session context. |
+| Roblox globals: require | ModuleScript loader | Cache by module identity and execution context; handle cycles and errors. |
+| Roblox globals: shared/_G | Scoped Luau environment | Do not share state across clients, servers or separate game sessions. |
+
+The standard libraries remain Luau APIs. GDScript functions are implementation primitives only; a script written for Roblox should continue to call the same Luau function names.

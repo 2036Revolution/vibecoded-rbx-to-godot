@@ -40,3 +40,19 @@ The pages do not use ADHD or advanced labels. Both sections are available to eve
 ## GuiButton
 
 - [GuiButton.MouseButton1Click](GuiButton/MouseButton1Click.md) — mouse-only button click event, compared with Godot's Button.pressed signal.
+
+
+## Complete generated inventories
+
+- [Generated Roblox Engine API Catalogue](../GENERATED_ROBLOX_API_CATALOG.md) — every class and its direct properties, methods, events and callbacks from the pinned API dump, including inherited class relationships, security metadata and deprecated members.
+- [Generated Luau Globals and Libraries](../GENERATED_LUAU_GLOBALS_AND_LIBRARIES.md) — global functions and values plus all listed standard libraries.
+- [Generated Roblox Datatype Catalogue](../GENERATED_ROBLOX_DATATYPE_CATALOG.md) — constructors, methods and properties for Roblox datatypes.
+
+## Additional common APIs
+
+- [Player:Kick()](Player/Kick.md)
+- [Instance:FindFirstDescendant()](Instance/FindFirstDescendant.md)
+- [BasePart.Touched](BasePart/Touched.md)
+- [RBXScriptSignal:Connect()](RBXScriptSignal/Connect.md)
+- [Instance:Destroy()](Instance/Destroy.md)
+- [GuiButton.MouseButton1Click](GuiButton/MouseButton1Click.md)

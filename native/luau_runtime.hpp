@@ -13,6 +13,8 @@ protected:
     static void _bind_methods();
 private:
     lua_State *state = nullptr;
+    lua_State *script_state = nullptr;
+    int script_thread_ref = 0;
     bool initialize_state();
 public:
     LuauRuntime() = default;

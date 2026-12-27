@@ -60,6 +60,7 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 - [ ] Validate imported legacy RBXM/RBXMX GUI hierarchies and original Luau GUI scripts without requiring GDScript rewrites; test desktop/mobile and preserve a VR-ready input abstraction.
 - [ ] Implement the full texture/material runtime: legacy Decal and repeating Texture behavior, UV-mapped meshes, SurfaceAppearance PBR maps, MaterialService/MaterialVariant, terrain materials, and texture-bearing effects/environment objects.
 - [ ] Implement the shared asset resolver, authorized asset loading, caching, format decoding, color-space/alpha correctness, failure handling, and texture conformance tests.
+- [ ] Keep downloaded Roblox assets in a client-only temporary cache (native OS cache directory / browser origin storage), with cache-size controls, automatic eviction, and a visible Clear Asset Cache action; never store them in the project by default.
 - [ ] Implement GUI, input, tools, characters, animation, audio, visual effects, and other selected Roblox systems.
 - [ ] Implement RemoteEvent, RemoteFunction, networking, replication, and server/client execution boundaries.
 - [ ] Implement persistence/DataStore-like behavior and platform-neutral equivalents for Roblox-owned backend services where appropriate.

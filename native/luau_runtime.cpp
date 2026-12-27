@@ -4,7 +4,6 @@
 #include <string>
 
 #include <godot_cpp/core/class_db.hpp>
-#include <godot_cpp/variant/utility_functions.hpp>
 
 #include "lua.h"
 #include "lualib.h"
@@ -12,58 +11,31 @@
 
 namespace godot {
 namespace {
-
 thread_local std::string *active_output = nullptr;
 
 int capture_print(lua_State *state) {
-    if (active_output == nullptr) {
-        return 0;
-    }
-
+    if (active_output == nullptr) return 0;
     const int argument_count = lua_gettop(state);
     for (int index = 1; index <= argument_count; ++index) {
-        if (index > 1) {
-            active_output->append("\t");
-        }
-
+        if (index > 1) active_output->append("\\t");
         size_t length = 0;
         const char *value = luaL_tolstring(state, index, &length);
-        if (value != nullptr) {
-            active_output->append(value, length);
-        }
+        if (value != nullptr) active_output->append(value, length);
         lua_pop(state, 1);
     }
-
-    active_output->append("\n");
+    active_output->append("\\n");
     return 0;
 }
 
 void open_safe_libraries(lua_State *state) {
-    // Deliberately omit the os and debug libraries. No Godot or host APIs
-    // are exposed to scripts by this first proof of concept.
-    luaopen_base(state);
-    lua_pop(state, 1);
-
-    luaopen_coroutine(state);
-    lua_setglobal(state, LUA_COLIBNAME);
-
-    luaopen_table(state);
-    lua_setglobal(state, LUA_TABLIBNAME);
-
-    luaopen_string(state);
-    lua_setglobal(state, LUA_STRLIBNAME);
-
-    luaopen_bit32(state);
-    lua_setglobal(state, LUA_BITLIBNAME);
-
-    luaopen_buffer(state);
-    lua_setglobal(state, LUA_BUFFERLIBNAME);
-
-    luaopen_utf8(state);
-    lua_setglobal(state, LUA_UTF8LIBNAME);
-
-    luaopen_math(state);
-    lua_setglobal(state, LUA_MATHLIBNAME);
+    luaopen_base(state); lua_pop(state, 1);
+    luaopen_coroutine(state); lua_setglobal(state, LUA_COLIBNAME);
+    luaopen_table(state); lua_setglobal(state, LUA_TABLIBNAME);
+    luaopen_string(state); lua_setglobal(state, LUA_STRLIBNAME);
+    luaopen_bit32(state); lua_setglobal(state, LUA_BITLIBNAME);
+    luaopen_buffer(state); lua_setglobal(state, LUA_BUFFERLIBNAME);
+    luaopen_utf8(state); lua_setglobal(state, LUA_UTF8LIBNAME);
+    luaopen_math(state); lua_setglobal(state, LUA_MATHLIBNAME);
 }
 
 Dictionary make_result(bool ok, const String &output, const String &error) {
@@ -74,103 +46,92 @@ Dictionary make_result(bool ok, const String &output, const String &error) {
     return result;
 }
 
+String stack_error(lua_State *state, const String &fallback) {
+    size_t length = 0;
+    const char *message = lua_tolstring(state, -1, &length);
+    return message == nullptr ? fallback : String::utf8(message, static_cast<int>(length));
+}
 } // namespace
 
 void LuauRuntime::_bind_methods() {
-    ClassDB::bind_method(
-        D_METHOD("execute", "source", "chunk_name"),
-        &LuauRuntime::execute,
-        DEFVAL("=(Godot)")
-    );
+    ClassDB::bind_method(D_METHOD("execute", "source", "chunk_name"), &LuauRuntime::execute, DEFVAL("=(Godot)"));
     ClassDB::bind_method(D_METHOD("get_runtime_name"), &LuauRuntime::get_runtime_name);
+    ClassDB::bind_method(D_METHOD("reset"), &LuauRuntime::reset);
+    ClassDB::bind_method(D_METHOD("is_initialized"), &LuauRuntime::is_initialized);
+}
+
+LuauRuntime::~LuauRuntime() {
+    if (state != nullptr) {
+        lua_close(state);
+        state = nullptr;
+    }
+}
+
+bool LuauRuntime::initialize_state() {
+    if (state != nullptr) return true;
+    state = luaL_newstate();
+    if (state == nullptr) return false;
+    open_safe_libraries(state);
+    lua_pushcfunction(state, capture_print, "print");
+    lua_setglobal(state, "print");
+    // The environment is sandboxed once per session, not for each chunk.
+    luaL_sandbox(state);
+    return true;
 }
 
 Dictionary LuauRuntime::execute(const String &source, const String &chunk_name) {
+    if (!initialize_state()) return make_result(false, String(), "Could not create a Luau VM state.");
     CharString source_utf8 = source.utf8();
     CharString chunk_utf8 = chunk_name.utf8();
-
-    lua_State *state = luaL_newstate();
-    if (state == nullptr) {
-        return make_result(false, String(), "Could not create a Luau VM state.");
-    }
-
-    open_safe_libraries(state);
-
     std::string captured_output;
     active_output = &captured_output;
-    lua_pushcfunction(state, capture_print, "print");
-    lua_setglobal(state, "print");
-
-    // Freeze the builtin environment only after installing the host print hook.
-    luaL_sandbox(state);
 
     size_t bytecode_size = 0;
-    char *bytecode = luau_compile(
-        source_utf8.get_data(),
-        source_utf8.length(),
-        nullptr,
-        &bytecode_size
-    );
-
+    char *bytecode = luau_compile(source_utf8.get_data(), source_utf8.length(), nullptr, &bytecode_size);
     if (bytecode == nullptr || bytecode_size == 0) {
         active_output = nullptr;
-        if (bytecode != nullptr) {
-            std::free(bytecode);
-        }
-        lua_close(state);
+        if (bytecode != nullptr) std::free(bytecode);
         return make_result(false, String::utf8(captured_output.c_str()), "Luau compiler returned empty bytecode.");
     }
-
-    // Luau compiler errors are returned as a zero byte followed by a message.
     if (bytecode[0] == 0) {
-        const String compiler_error = String::utf8(bytecode + 1);
+        const String error = String::utf8(bytecode + 1);
         std::free(bytecode);
         active_output = nullptr;
-        lua_close(state);
-        return make_result(false, String::utf8(captured_output.c_str()), compiler_error);
+        return make_result(false, String::utf8(captured_output.c_str()), error);
     }
 
-    const int load_status = luau_load(
-        state,
-        chunk_utf8.get_data(),
-        bytecode,
-        bytecode_size,
-        0
-    );
+    const int load_status = luau_load(state, chunk_utf8.get_data(), bytecode, bytecode_size, 0);
     std::free(bytecode);
-
     if (load_status != 0) {
-        size_t error_length = 0;
-        const char *error_text = lua_tolstring(state, -1, &error_length);
-        const String error = error_text != nullptr
-            ? String::utf8(error_text, static_cast<int>(error_length))
-            : String("Unknown Luau bytecode loading error.");
-
+        const String error = stack_error(state, "Unknown Luau bytecode loading error.");
+        lua_settop(state, 0);
         active_output = nullptr;
-        lua_close(state);
         return make_result(false, String::utf8(captured_output.c_str()), error);
     }
 
     const int call_status = lua_pcall(state, 0, 0, 0);
     if (call_status != 0) {
-        size_t error_length = 0;
-        const char *error_text = lua_tolstring(state, -1, &error_length);
-        const String error = error_text != nullptr
-            ? String::utf8(error_text, static_cast<int>(error_length))
-            : String("Unknown Luau runtime error.");
-
+        const String error = stack_error(state, "Unknown Luau runtime error.");
+        lua_settop(state, 0);
         active_output = nullptr;
-        lua_close(state);
         return make_result(false, String::utf8(captured_output.c_str()), error);
     }
 
+    lua_settop(state, 0);
     active_output = nullptr;
-    lua_close(state);
     return make_result(true, String::utf8(captured_output.c_str()), String());
 }
 
-String LuauRuntime::get_runtime_name() const {
-    return "Luau";
+void LuauRuntime::reset() {
+    if (state != nullptr) {
+        lua_close(state);
+        state = nullptr;
+    }
 }
 
+bool LuauRuntime::is_initialized() const {
+    return state != nullptr;
+}
+
+String LuauRuntime::get_runtime_name() const { return "Luau"; }
 } // namespace godot

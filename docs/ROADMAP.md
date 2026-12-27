@@ -34,6 +34,7 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 - [ ] Implement the Roblox GUI Instance class hierarchy and identity (LayerCollector, GuiObject, ScreenGui, SurfaceGui, BillboardGui, Frame, labels, buttons, text boxes, images, scrolling frames, and layout/styling objects).
 - [ ] Implement GUI properties, parenting, cloning, destruction, attributes, signals, and serialization as first-class DataModel behavior; preserve unknown legacy GUI classes/properties on import.
 - [ ] Preserve Roblox object identity and references across the Luau/Godot boundary.
+- [ ] Preserve and implement texture-bearing DataModel properties and Instances: Decal, Texture, SpecialMesh/FileMesh, MeshPart texture references, SurfaceAppearance, and material/terrain identity.
 - [ ] Implement BasePart, Part, Model, Folder, Attachment, MeshPart, and other foundational world classes.
 - [ ] Implement transform, coordinate-system conversion, collision, raycasts, overlap queries, and physical properties.
 - [ ] Implement assemblies, joints, Weld/WeldConstraint, Motor6D, constraints, and related physics behavior.
@@ -57,6 +58,8 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 - [ ] Implement GUI input and focus semantics: mouse/touch/gamepad events, Activated and legacy click events, TextBox focus/editing, selection navigation, GuiService integration, and predictable event ordering.
 - [ ] Implement world-space GUI and rendering features: SurfaceGui, BillboardGui, ViewportFrame/WorldModel, GUI tweens, CanvasGroup, and supported core-interface operations.
 - [ ] Validate imported legacy RBXM/RBXMX GUI hierarchies and original Luau GUI scripts without requiring GDScript rewrites; test desktop/mobile and preserve a VR-ready input abstraction.
+- [ ] Implement the full texture/material runtime: legacy Decal and repeating Texture behavior, UV-mapped meshes, SurfaceAppearance PBR maps, MaterialService/MaterialVariant, terrain materials, and texture-bearing effects/environment objects.
+- [ ] Implement the shared asset resolver, authorized asset loading, caching, format decoding, color-space/alpha correctness, failure handling, and texture conformance tests.
 - [ ] Implement GUI, input, tools, characters, animation, audio, visual effects, and other selected Roblox systems.
 - [ ] Implement RemoteEvent, RemoteFunction, networking, replication, and server/client execution boundaries.
 - [ ] Implement persistence/DataStore-like behavior and platform-neutral equivalents for Roblox-owned backend services where appropriate.

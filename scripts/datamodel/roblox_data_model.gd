@@ -53,3 +53,19 @@ func get_services() -> Array[RobloxInstance]:
 	for service in _services.values():
 		result.append(service)
 	return result
+
+# Roblox API casing is preserved for the Luau bridge.
+func GetService(service_class_name: String) -> RobloxInstance:
+	return get_service(service_class_name)
+
+func FindService(service_class_name: String) -> RobloxInstance:
+	return find_service(service_class_name)
+
+func GetServices() -> Array[RobloxInstance]:
+	return get_services()
+
+func get_game() -> RobloxInstance:
+	return root
+
+func get_workspace() -> RobloxInstance:
+	return get_service("Workspace")

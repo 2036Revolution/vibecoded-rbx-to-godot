@@ -1513,3 +1513,12 @@ Implement Roblox globals, script classes and lifecycle, ModuleScript/`require()`
 ## Cross-cutting rule
 
 RBXM/RBXMX import, browser preview, rendering fidelity, asset loading, platform builds, security, and documentation support the three phases. They are not substitutes for completing any phase and do not create a fourth implementation phase. See the [implementation roadmap](ROADMAP.md) for checklists and exit gates.
+
+
+## 22. Function-by-function Luau and Godot mapping
+
+The companion [Luau Function → Godot Script Compatibility Reference](LUAU_FUNCTION_TO_GODOT_MAPPING.md) inventories Luau globals and standard-library functions, Roblox-provided globals, Instance methods, signals, remotes, and the Godot backend primitives that may implement them.
+
+Use the companion reference together with this specification. It distinguishes language-runtime functions from Roblox engine APIs and Godot backend methods. Original Luau remains the execution language; Godot functions are implementation details behind compatibility adapters.
+
+The inventory is an audit baseline, not a guarantee that every function exists in every Luau version. The pinned Luau build and versioned Roblox API dump are authoritative. CI should detect missing or changed exported members and require a compatibility label, official source, and conformance test for every entry.

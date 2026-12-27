@@ -112,11 +112,11 @@ int object_index(lua_State *L) {
     Object *object = get_object(L, 1);
     if (object == nullptr) { lua_pushnil(L); return 1; }
     String key = lua_string(L, 2);
-    if (key == "Name" && object->has_method("get_instance_name")) {
-        push_variant(L, object->call("get_instance_name")); return 1;
+    if (key == "Name" && has_property(object, StringName("instance_name"))) {
+        push_variant(L, object->get("instance_name")); return 1;
     }
-    if (key == "ClassName" && object->has_method("get_roblox_class_name")) {
-        push_variant(L, object->call("get_roblox_class_name")); return 1;
+    if (key == "ClassName" && has_property(object, StringName("roblox_class_name"))) {
+        push_variant(L, object->get("roblox_class_name")); return 1;
     }
     if (key == "Parent" && object->has_method("get_parent_instance")) {
         push_variant(L, object->call("get_parent_instance")); return 1;

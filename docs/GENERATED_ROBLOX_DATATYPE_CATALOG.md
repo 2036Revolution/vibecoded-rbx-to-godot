@@ -382,3 +382,79 @@
 
 [Official reference](https://create.roblox.com/docs/reference/engine/datatypes/RaycastParams)
 
+## RaycastResult
+
+- `property RaycastResult.Distance`
+- `property RaycastResult.Instance`
+- `property RaycastResult.Material`
+- `property RaycastResult.Position`
+- `property RaycastResult.Normal`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/RaycastResult)
+
+## Rect
+
+- `constructor Rect.new`
+- `constructor Rect.new`
+- `constructor Rect.new`
+- `property Rect.Width`
+- `property Rect.Height`
+- `property Rect.Min`
+- `property Rect.Max`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Rect)
+
+## Region3
+
+- `constructor Region3.new`
+- `property Region3.CFrame`
+- `property Region3.Size`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Region3)
+
+## Region3int16
+
+- `constructor Region3int16.new`
+- `property Region3int16.Min`
+- `property Region3int16.Max`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Region3int16)
+
+## RotationCurveKey
+
+- `constructor RotationCurveKey.new`
+- `property RotationCurveKey.Interpolation`
+- `property RotationCurveKey.Time`
+- `property RotationCurveKey.Value`
+- `property RotationCurveKey.RightTangent`
+- `property RotationCurveKey.LeftTangent`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/RotationCurveKey)
+
+## Secret
+
+- No members listed.
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Secret)
+
+## SecurityCapabilities
+
+- `constructor SecurityCapabilities.new`
+- `constructor SecurityCapabilities.fromCurrent`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/SecurityCapabilities)
+
+## SharedTable
+
+- `constructor SharedTable.new`
+- `constructor SharedTable.new`
+- `method SharedTable.clear`
+- `method SharedTable.clone`
+- `method SharedTable.cloneAndFreeze`
+- `method SharedTable.increment`
+- `method SharedTable.isFrozen`
+- `method SharedTable.size`
+- `method SharedTable.update`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/SharedTable)
+

@@ -5,6 +5,12 @@ signal child_added(child: RobloxInstance)
 signal child_removed(child: RobloxInstance)
 signal parent_changed(new_parent: RobloxInstance)
 
+signal property_changed(property_name: String, new_value: Variant)
+signal attribute_changed(attribute_name: String, new_value: Variant)
+signal ancestry_changed()
+signal destroying()
+
+
 const CLASS_ANCESTORS := {
 	"Part": ["BasePart", "PVInstance", "Instance"],
 	"MeshPart": ["BasePart", "PVInstance", "Instance"],
@@ -27,6 +33,7 @@ var attributes: Dictionary = {}
 var _parent: RobloxInstance = null
 var _children: Array[RobloxInstance] = []
 var _is_destroyed: bool = false
+var _is_destroying: bool = false
 
 
 func _init(class_name_value: String = "Instance", name_value: String = "Instance") -> void:
@@ -57,6 +64,7 @@ func set_parent(new_parent: RobloxInstance) -> bool:
 		_parent._add_child_reference(self)
 
 	parent_changed.emit(_parent)
+	ancestry_changed.emit()
 	return true
 
 
@@ -117,7 +125,10 @@ func get_full_name() -> String:
 func set_property(property_name: String, value: Variant) -> bool:
 	if _is_destroyed:
 		return false
+	if properties.get(property_name) == value and properties.has(property_name):
+		return true
 	properties[property_name] = value
+	property_changed.emit(property_name, value)
 	return true
 
 
@@ -128,7 +139,10 @@ func get_property(property_name: String, default_value: Variant = null) -> Varia
 func set_attribute(attribute_name: String, value: Variant) -> bool:
 	if _is_destroyed:
 		return false
+	if attributes.get(attribute_name) == value and attributes.has(attribute_name):
+		return true
 	attributes[attribute_name] = value
+	attribute_changed.emit(attribute_name, value)
 	return true
 
 
@@ -145,14 +159,117 @@ func is_destroyed() -> bool:
 
 
 func destroy() -> void:
-	if _is_destroyed:
+	if _is_destroyed or _is_destroying:
 		return
+	_is_destroying = true
+	destroying.emit()
+	# Roblox destruction recursively destroys descendants and permanently
+	# detaches the instance from its parent.
+	for child in _children.duplicate():
+		child.destroy()
+	set_parent(null)
+	_is_destroyed = true
+	_is_destroying = false
 
+# Roblox-compatible method names. These are the public API surface that the
+# Luau bridge will expose; the snake_case methods remain useful internally.
+func GetChildren() -> Array[RobloxInstance]:
+	return get_children()
+
+func GetDescendants() -> Array[RobloxInstance]:
+	return get_descendants()
+
+func FindFirstChild(child_name: String, recursive: bool = false) -> RobloxInstance:
+	return find_first_child(child_name, recursive)
+
+func FindFirstDescendant(child_name: String) -> RobloxInstance:
+	for descendant in get_descendants():
+		if descendant.instance_name == child_name:
+			return descendant
+	return null
+
+func IsA(target_class_name: String) -> bool:
+	return is_a(target_class_name)
+
+func GetFullName() -> String:
+	return get_full_name()
+
+func IsDescendantOf(ancestor: RobloxInstance) -> bool:
+	var current := _parent
+	while current != null:
+		if current == ancestor:
+			return true
+		current = current._parent
+	return false
+
+func GetAttribute(attribute_name: String) -> Variant:
+	return get_attribute(attribute_name)
+
+func SetAttribute(attribute_name: String, value: Variant) -> void:
+	set_attribute(attribute_name, value)
+
+func GetAttributes() -> Dictionary:
+	return get_attributes()
+
+func ClearAllChildren() -> void:
 	for child in _children.duplicate():
 		child.destroy()
 
-	set_parent(null)
-	_is_destroyed = true
+func Clone() -> RobloxInstance:
+	if _is_destroyed:
+		return null
+	var copy := RobloxInstance.new(roblox_class_name, instance_name)
+	copy.properties = properties.duplicate(true)
+	copy.attributes = attributes.duplicate(true)
+	for child in _children:
+		var child_copy := child.Clone()
+		if child_copy != null:
+			copy.add_child_instance(child_copy)
+	return copy
+
+func Destroy() -> void:
+	destroy()
+
+func FindFirstChildOfClass(target_class_name: String) -> RobloxInstance:
+	for child in _children:
+		if child.roblox_class_name == target_class_name:
+			return child
+	return null
+
+func FindFirstChildWhichIsA(target_class_name: String, recursive: bool = false) -> RobloxInstance:
+	for child in _children:
+		if child.is_a(target_class_name):
+			return child
+	if recursive:
+		for child in _children:
+			var found := child.FindFirstChildWhichIsA(target_class_name, true)
+			if found != null:
+				return found
+	return null
+
+func FindFirstAncestor(ancestor_name: String) -> RobloxInstance:
+	var current := _parent
+	while current != null:
+		if current.instance_name == ancestor_name:
+			return current
+		current = current._parent
+	return null
+
+func FindFirstAncestorOfClass(target_class_name: String) -> RobloxInstance:
+	var current := _parent
+	while current != null:
+		if current.roblox_class_name == target_class_name:
+			return current
+		current = current._parent
+	return null
+
+func FindFirstAncestorWhichIsA(target_class_name: String) -> RobloxInstance:
+	var current := _parent
+	while current != null:
+		if current.is_a(target_class_name):
+			return current
+		current = current._parent
+	return null
 
 
 func _add_child_reference(child: RobloxInstance) -> void:

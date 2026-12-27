@@ -9,6 +9,9 @@ name: macOS Luau extension
       - 'scripts/build_luau_extension.sh'
       - 'project.godot'
       - 'tests/luau_extension_smoke_test.gd'
+      - 'tests/luau_object_bridge_smoke_test.gd'
+      - 'scripts/datamodel/**'
+      - 'docs/LUAU_GODOT_OBJECT_BRIDGE.md'
       - 'tests/datamodel_smoke_test.gd'
       - 'docs/LUAU_NATIVE_BUILD.md'
       - '.github/workflows/macos-luau.yml'
@@ -48,3 +51,5 @@ jobs:
         run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/datamodel_smoke_test.gd
       - name: Run Luau smoke test
         run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/luau_extension_smoke_test.gd
+      - name: Run Luau object bridge smoke test
+        run: /tmp/godot/Godot.app/Contents/MacOS/Godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/luau_object_bridge_smoke_test.gd

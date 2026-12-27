@@ -1,6 +1,7 @@
 #pragma once
 
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/string.hpp>
 
@@ -18,6 +19,8 @@ private:
     int script_thread_ref = 0;
     uint64_t data_model_id = 0;
     uint64_t script_instance_id = 0;
+    Ref<RefCounted> data_model_ref;
+    Ref<RefCounted> script_instance_ref;
     bool initialize_state();
     void install_host_globals();
 public:

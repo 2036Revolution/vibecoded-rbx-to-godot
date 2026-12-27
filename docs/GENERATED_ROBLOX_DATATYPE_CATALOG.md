@@ -1,0 +1,149 @@
+# Roblox Luau Data Type API Inventory
+
+> Generated from the official Roblox Creator Docs datatype reference. Data types are separate from Instance classes and must be implemented as value types/adapters in the Luau runtime. Their constructors, properties and methods are part of the Roblox scripting API.
+
+## AdReward
+
+- No members listed.
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/AdReward)
+
+## Axes
+
+- `constructor Axes.new`
+- `property Axes.X`
+- `property Axes.Y`
+- `property Axes.Z`
+- `property Axes.Top`
+- `property Axes.Bottom`
+- `property Axes.Left`
+- `property Axes.Right`
+- `property Axes.Back`
+- `property Axes.Front`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Axes)
+
+## BrickColor
+
+- `constructor BrickColor.new`
+- `constructor BrickColor.new`
+- `constructor BrickColor.new`
+- `constructor BrickColor.new`
+- `constructor BrickColor.palette`
+- `constructor BrickColor.random`
+- `constructor BrickColor.White`
+- `constructor BrickColor.Gray`
+- `constructor BrickColor.DarkGray`
+- `constructor BrickColor.Black`
+- `constructor BrickColor.Red`
+- `constructor BrickColor.Yellow`
+- `constructor BrickColor.Green`
+- `constructor BrickColor.Blue`
+- `constructor BrickColor.New`
+- `constructor BrickColor.New`
+- `constructor BrickColor.New`
+- `constructor BrickColor.New`
+- `constructor BrickColor.Random`
+- `property BrickColor.Number`
+- `property BrickColor.r`
+- `property BrickColor.g`
+- `property BrickColor.b`
+- `property BrickColor.Name`
+- `property BrickColor.Color`
+- `property BrickColor.name`
+- `property BrickColor.number`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/BrickColor)
+
+## CFrame
+
+- `constructor CFrame.new`
+- `constructor CFrame.new`
+- `constructor CFrame.new`
+- `constructor CFrame.new`
+- `constructor CFrame.new`
+- `constructor CFrame.new`
+- `constructor CFrame.lookAt`
+- `constructor CFrame.lookAlong`
+- `constructor CFrame.fromRotationBetweenVectors`
+- `constructor CFrame.fromEulerAngles`
+- `constructor CFrame.fromEulerAnglesXYZ`
+- `constructor CFrame.fromEulerAnglesYXZ`
+- `constructor CFrame.Angles`
+- `constructor CFrame.fromOrientation`
+- `constructor CFrame.fromAxisAngle`
+- `constructor CFrame.fromMatrix`
+- `property CFrame.Position`
+- `property CFrame.Rotation`
+- `property CFrame.X`
+- `property CFrame.Y`
+- `property CFrame.Z`
+- `property CFrame.LookVector`
+- `property CFrame.RightVector`
+- `property CFrame.UpVector`
+- `property CFrame.XVector`
+- `property CFrame.YVector`
+- `property CFrame.ZVector`
+- `property CFrame.lookVector`
+- `property CFrame.p`
+- `property CFrame.rightVector`
+- `property CFrame.upVector`
+- `property CFrame.x`
+- `property CFrame.y`
+- `property CFrame.z`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/CFrame)
+
+## CatalogSearchParams
+
+- `constructor CatalogSearchParams.new`
+- `property CatalogSearchParams.SearchKeyword`
+- `property CatalogSearchParams.MinPrice`
+- `property CatalogSearchParams.MaxPrice`
+- `property CatalogSearchParams.SortType`
+- `property CatalogSearchParams.SortAggregation`
+- `property CatalogSearchParams.CategoryFilter`
+- `property CatalogSearchParams.SalesTypeFilter`
+- `property CatalogSearchParams.BundleTypes`
+- `property CatalogSearchParams.AssetTypes`
+- `property CatalogSearchParams.IncludeOffSale`
+- `property CatalogSearchParams.CreatorName`
+- `property CatalogSearchParams.CreatorType`
+- `property CatalogSearchParams.CreatorId`
+- `property CatalogSearchParams.Limit`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/CatalogSearchParams)
+
+## Collection
+
+- `property Collection.Enabled`
+- `property Collection.Query`
+- `property Collection.Root`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Collection)
+
+## Color3
+
+- `constructor Color3.new`
+- `constructor Color3.fromRGB`
+- `constructor Color3.fromHSV`
+- `constructor Color3.fromHex`
+- `method Color3.toHSV`
+- `property Color3.R`
+- `property Color3.G`
+- `property Color3.B`
+- `property Color3.r`
+- `property Color3.g`
+- `property Color3.b`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Color3)
+
+## ColorSequence
+
+- `constructor ColorSequence.new`
+- `constructor ColorSequence.new`
+- `constructor ColorSequence.new`
+- `property ColorSequence.Keypoints`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/ColorSequence)
+

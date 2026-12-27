@@ -123,6 +123,7 @@ int object_index(lua_State *L) {
     }
     StringName property(key);
     if (has_property(object, property)) { push_variant(L, object->get(property)); return 1; }
+    if (object->has_method("get_property")) { push_variant(L, object->call("get_property", key)); return 1; }
     if (object->has_method(property)) {
         lua_pushvalue(L, 2); lua_pushcclosure(L, invoke_method, 1); return 1;
     }
@@ -174,7 +175,8 @@ int instance_new(lua_State *L) {
         return luaL_error(L, "Instance.new requires an attached RobloxDataModel");
     String class_name = lua_string(L, 1);
     String instance_name = lua_gettop(L) >= 2 && lua_type(L, 2) == LUA_TSTRING ? lua_string(L, 2) : class_name;
-    Object *created = Object::cast_to<Object>(data_model->call("CreateInstance", class_name, instance_name));
+    Variant created_value = data_model->call("CreateInstance", class_name, instance_name);
+    Object *created = created_value.get_type() == Variant::OBJECT ? static_cast<Object *>(created_value) : nullptr;
     push_object(L, created);
     return 1;
 }

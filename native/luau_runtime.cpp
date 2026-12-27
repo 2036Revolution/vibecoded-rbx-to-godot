@@ -151,6 +151,13 @@ int object_newindex(lua_State *L) {
     return luaL_error(L, "unknown Roblox Instance property '%s'", key.utf8().get_data());
 }
 
+int object_equal(lua_State *L) {
+    auto *left = static_cast<LuaGodotObject *>(luaL_checkudata(L, 1, OBJECT_METATABLE));
+    auto *right = static_cast<LuaGodotObject *>(luaL_checkudata(L, 2, OBJECT_METATABLE));
+    lua_pushboolean(L, left->object_id == right->object_id);
+    return 1;
+}
+
 int object_tostring(lua_State *L) {
     Object *object = get_object(L, 1);
     if (object == nullptr) { lua_pushstring(L, "nil"); return 1; }
@@ -200,6 +207,7 @@ void register_object_metatable(lua_State *L) {
     lua_pushcfunction(L, object_index, "__index"); lua_setfield(L, -2, "__index");
     lua_pushcfunction(L, object_newindex, "__newindex"); lua_setfield(L, -2, "__newindex");
     lua_pushcfunction(L, object_tostring, "__tostring"); lua_setfield(L, -2, "__tostring");
+    lua_pushcfunction(L, object_equal, "__eq"); lua_setfield(L, -2, "__eq");
     lua_pop(L, 1);
 }
 
@@ -225,10 +233,12 @@ LuauRuntime::~LuauRuntime() { reset(); }
 
 void LuauRuntime::set_data_model(Object *value) {
     data_model_id = value == nullptr ? 0 : value->get_instance_id();
+    data_model_ref = Ref<RefCounted>(Object::cast_to<RefCounted>(value));
     if (state != nullptr) install_host_globals();
 }
 void LuauRuntime::set_script_instance(Object *value) {
     script_instance_id = value == nullptr ? 0 : value->get_instance_id();
+    script_instance_ref = Ref<RefCounted>(Object::cast_to<RefCounted>(value));
     if (state != nullptr) install_host_globals();
 }
 

@@ -1070,6 +1070,200 @@ Create automated tests and reference fixtures for at least these cases:
 A feature is **Implemented** only when its observable behavior is covered by tests. Use the document's compatibility labels for every class/property/API; keep untested behavior Partial, Planned, or Unverified.
 
 
+## 15.5.1 Complete Roblox texture and material compatibility
+
+**Goal:** Reproduce Roblox texture, image, decal, mesh-surface, terrain, and material behavior in Godot, including older systems and deprecated properties that real legacy places still use. This is a compatibility specification, not a promise that every Roblox-hosted asset is publicly downloadable.
+
+Treat Roblox Instances, properties, enums, asset references, and material semantics as the source of truth. Godot textures, materials, shaders, UVs, and render nodes are implementation details. Preserve the original Roblox-facing API and observable results.
+
+### A. Asset reference and content pipeline
+
+Implement a unified asset/content resolver for every texture-bearing Roblox property and class.
+
+- Accept and preserve the asset-reference forms used by Roblox content, including supported `rbxassetid://` references, legacy content URLs, imported local asset references, and references embedded in RBXM/RBXMX.
+- Preserve the original string/reference exactly in the DataModel even when the asset cannot be resolved.
+- Separate asset identity from downloaded bytes, decoded images, GPU resources, and generated Godot resources.
+- Resolve only content the user is authorized to access. Respect private, moderated, deleted, region-restricted, experience-restricted, and otherwise unavailable assets. Never assume an ID grants permission to download.
+- Support local project assets and user-supplied texture files independently of Roblox-hosted asset fetching.
+- Add configurable caching with stable asset keys, content hashes, metadata, disk cache limits, eviction, retry/backoff, cancellation, and cache invalidation.
+- Deduplicate repeated references and avoid downloading the same image for every Instance.
+- Handle missing, invalid, unsupported, moderated, and failed assets with deterministic placeholders and useful diagnostics. Never silently replace an asset reference with an unrelated image.
+- Preserve original file bytes when possible; decode/convert only for rendering. Record source format, dimensions, color space, alpha mode, mipmap state, and conversion details.
+- Support texture formats actually encountered in allowed Roblox assets and imported models. Make format support explicit and tested; do not infer that every Roblox asset format is PNG or JPEG.
+- Define limits for image dimensions, decoded memory, decompression bombs, malformed files, GPU allocation, and untrusted asset content.
+- Support asynchronous loading without blocking the main thread, with predictable initial placeholder and completion behavior.
+- Define asset permissions and caching policy separately from any Roblox API emulation. Roblox account authentication or private-asset access must not be assumed.
+
+### B. Legacy Part textures and surface decorations
+
+Support the older part-surface systems used by classic places and free models.
+
+**`Decal`**
+- Support parenting to a BasePart and rendering on the selected `Face`.
+- Implement `Texture`, `Color3`, `Transparency`, and `ZIndex` according to the targeted API version.
+- Preserve face selection, image aspect behavior, tint, alpha, and stacking/order where observable.
+- Update correctly when the parent part changes size, transform, material, or is destroyed.
+- Support script creation, cloning, parenting, property changes, and removal.
+
+**`Texture`**
+- Support the legacy repeating/tiled surface image behavior, not merely a stretched Decal.
+- Implement `Face`, `Texture`, `Color3`, `Transparency`, `StudsPerTileU`, `StudsPerTileV`, `OffsetStudsU`, and `OffsetStudsV` where supported by the API version.
+- Reproduce tile scale in world/part units, per-axis tiling, offsets, face orientation, and correct repetition when the part is resized.
+- Ensure the tile pattern remains stable under movement and rotation and does not unexpectedly stretch to fit the part.
+- Support multiple textures on different faces and document overlap/ordering behavior for multiple surface adornments on one face.
+
+**Legacy part surface appearance**
+- Preserve and implement relevant `TopSurface`, `BottomSurface`, `LeftSurface`, `RightSurface`, `FrontSurface`, and `BackSurface` values, including historical Studs/Inlet/Weld/Glue/Smooth/Universal surface types where they are present in old content.
+- Distinguish physical joint/surface behavior from visual surface decoration. Do not treat a legacy surface enum as a bitmap texture.
+- Reproduce visible studs/inlets and other legacy surface patterns where feasible, including correct scale, orientation, face placement, and material interaction.
+- Preserve deprecated surface properties on import even when a particular visual effect is unsupported.
+
+### C. Mesh textures and UV mapping
+
+Support texture application on imported and runtime-created mesh geometry.
+
+**`SpecialMesh` and legacy FileMesh patterns**
+- Support `MeshType`, `MeshId`, `TextureId`, `Offset`, `Scale`, and `VertexColor`, with class-specific validation.
+- Cover built-in mesh types and file-based mesh references to the extent permitted by the asset pipeline.
+- Preserve UV coordinates and apply the referenced texture using the source mesh UVs.
+- Keep mesh scale/offset, texture mapping, vertex color, and parent Part transform separate and script-visible.
+- Preserve historical mesh and texture references even when an asset cannot be fetched.
+
+**`MeshPart`**
+- Support `MeshId`, legacy `TextureID`/texture reference behavior where present, and `RenderFidelity`, `CollisionFidelity`, and `DoubleSided` according to the selected Roblox API version.
+- Preserve imported UV channels, normals, tangents, vertex colors, material assignments, and mesh subparts when available.
+- Do not regenerate UVs unless explicitly required; generated UVs must not overwrite source UVs.
+- Keep visual mesh geometry separate from collision geometry and respect collision/render fidelity settings.
+- Handle missing textures without losing the mesh or changing its geometry.
+
+**UV requirements**
+- Preserve UV coordinates from RBXM/RBXMX and supported source mesh formats.
+- Reproduce texture coordinate orientation, per-face orientation, tiling, offsets, repeat/clamp behavior, and any required V-axis conversion between Roblox asset conventions and Godot.
+- Test seams, mirrored UVs, overlapping UV islands, non-square textures, multiple material surfaces, and UVs outside the 0–1 range.
+- Preserve normal/tangent orientation so normal maps remain correct after coordinate-system conversion.
+- Never assume every mesh uses one material or one UV island.
+
+### D. SurfaceAppearance and PBR texture maps
+
+Implement `SurfaceAppearance` as a first-class Roblox Instance attached to supported geometry, with properties validated against the selected API dump:
+
+- `ColorMap`: base/albedo color information.
+- `MetalnessMap`: metallic channel.
+- `NormalMap`: tangent-space normal data.
+- `RoughnessMap`: roughness channel.
+- `AlphaMode`: alpha interpretation and supported rendering mode.
+
+Required behavior:
+
+- Apply all maps together to the correct mesh surface using the source UV coordinates.
+- Preserve color-map alpha and the declared alpha mode; support the documented opaque, transparency, and/or transparency-cutout behaviors that exist in the target Roblox API version.
+- Correctly interpret channel data for metalness and roughness; do not apply sRGB color conversion to linear data maps.
+- Correctly decode normal maps, including channel orientation and tangent basis conversion.
+- Support map omission/default behavior, missing-map behavior, and partial PBR sets.
+- Preserve the `SurfaceAppearance` object and its property references even if the renderer falls back to a simpler material.
+- Update materials when properties change at runtime.
+- Define deterministic precedence between legacy mesh texture properties, part material/color, SurfaceAppearance, and MaterialVariant. Validate precedence against Roblox behavior rather than inventing a universal ordering.
+
+### E. Roblox materials and MaterialService
+
+Support the Roblox material system as a semantic layer, not as a list of approximate Godot material names.
+
+- Implement the Roblox `Material` enum values used by the target API version, including legacy materials and newer material families.
+- Preserve `BasePart.Material`, `BasePart.MaterialVariant`, `BasePart.Color`, `BasePart.Reflectance`, and `BasePart.Transparency` semantics where applicable.
+- Support `MaterialService` and `MaterialVariant` where available, including variant lookup, assignment, base-material association, and map properties supported by the selected API version.
+- Support material maps for color, metalness, normal, and roughness where provided by MaterialVariant.
+- Preserve material identity even if a visual approximation is required in Godot.
+- Document the difference between a true Roblox material implementation and a Godot approximation.
+- Implement legacy material appearance as well as current material appearance. Older experiences may rely on the classic visual look.
+- Ensure part color tint, reflectance, transparency, and material variant interact consistently.
+- Do not globally change the appearance of existing materials when adding a new material variant.
+- Provide explicit fallbacks for materials or properties unsupported by the active renderer.
+
+### F. Terrain textures and voxel materials
+
+Terrain is not just a mesh with one texture. Support the Roblox terrain material system separately.
+
+- Preserve terrain voxel/material data, region dimensions, occupancy, and material identity through import and runtime editing.
+- Support the terrain material set exposed by the targeted Roblox API version, including historical terrain materials used by older places.
+- Reproduce material-specific texture appearance, tiling scale, blending, and transitions between neighboring terrain materials.
+- Support terrain color/material overrides where available.
+- Support terrain decoration/detail behavior when exposed by the targeted API version.
+- Preserve water appearance and relevant water properties separately from ordinary terrain surface textures.
+- Do not flatten terrain to a single diffuse texture if doing so destroys editable voxel/material data.
+- Define an explicit fallback when exact terrain material assets are unavailable.
+- Test terrain transitions, caves/overhangs, vertical faces, slopes, small features, and material blending at different scales.
+
+### G. Texture-bearing visual effects and environment objects
+
+Include texture references on non-part systems, not just BaseParts:
+
+- `ParticleEmitter.Texture`, including particle sprites, transparency/color/size sequences, flipbook animation properties where supported, orientation, emission, and lifetime behavior.
+- `Beam.Texture`, including texture mode, length/repeat behavior, speed, offset, and texture animation where supported.
+- `Trail.Texture` and related texture mode, lifetime, color/transparency/width sequences, and face-camera behavior.
+- `Sky` celestial and skybox image references, including the six skybox faces and sun/moon textures where supported.
+- `Clouds` and terrain/environment detail textures where exposed.
+- `ImageLabel`, `ImageButton`, `Decal`, and `Texture` must use the shared asset pipeline while retaining class-specific rendering semantics.
+- `ViewportFrame` must resolve and render textures/materials in its isolated scene consistently with the main world.
+- Other texture-bearing properties discovered in the selected Roblox API dump must be added to the asset/property catalogue rather than omitted.
+
+For particle flipbooks and animated texture effects, support frame layout, frame selection, playback rate, loop mode, and timing as defined by the source API. Do not confuse sprite-sheet animation with video playback.
+
+### H. Texture filtering, sampling, and color correctness
+
+Define and test renderer behavior for:
+
+- Nearest/point and linear filtering where the source API exposes or implies the behavior.
+- Mipmap generation, minification, magnification, anisotropic filtering, and texture LOD.
+- Repeat, mirrored repeat, clamp, and decal-specific sampling behavior.
+- UV offsets, tiling, atlas regions, image rects, sprite sheets, and nine-slice/tile modes.
+- Alpha modes: opaque, straight alpha, premultiplied alpha, alpha test/cutout, and blending as required by the source feature.
+- Correct sRGB versus linear handling for color maps and data maps.
+- Texture compression, GPU formats, memory use, and platform-dependent fallback.
+- Transparency sorting, depth writing, double-sided rendering, and z-fighting behavior.
+- Normal-map tangent space and coordinate conversion.
+- Resolution scaling and mip bias on desktop/mobile and lower-power hardware.
+
+Do not apply one sampling or color-space rule to every texture. The meaning depends on the property and map type.
+
+### I. Import, serialization, and runtime mutation
+
+- Parse and preserve all texture-bearing Instances, properties, references, attributes, tags, and hierarchy from supported RBXM/RBXMX files.
+- Preserve texture references even when bytes are unavailable.
+- Preserve imported source images and mesh assets in the project's asset manifest without silently rewriting the original reference.
+- Support runtime creation and mutation of Decal, Texture, SurfaceAppearance, MaterialVariant, SpecialMesh, MeshPart, ParticleEmitter, Beam, Trail, Sky, and GUI image properties as applicable.
+- Ensure property changes update the rendered resource without replacing the Roblox Instance or invalidating script references.
+- Support clone/destroy/reparent lifecycle and clean up GPU resources when no longer referenced.
+- Round-trip supported asset references and properties through serialization.
+- Unknown texture-bearing classes/properties must be retained and reported, not silently discarded.
+
+### J. Required conformance tests
+
+Build test fixtures for each of these; use reference captures from Roblox only when the user has legitimate access to the source experience/assets.
+
+1. A classic Part with a Decal on each of its six faces.
+2. A repeating Texture with different tile sizes and offsets on all six faces.
+3. Legacy Studs/Inlet and smooth surface combinations.
+4. A SpecialMesh/FileMesh with a non-square texture, UV seams, offset, scale, and vertex color.
+5. A MeshPart with source UVs, multiple material surfaces, and a missing texture.
+6. SurfaceAppearance with all four maps, then each map omitted individually.
+7. SurfaceAppearance alpha modes, cutout edges, translucent regions, and sorting.
+8. Material and MaterialVariant assignments, including part color and transparency interactions.
+9. Terrain with several neighboring materials, transitions, slopes, vertical surfaces, and water.
+10. ParticleEmitter with static texture and flipbook animation.
+11. Beam and Trail with repeating/stretching textures, offsets, and animation.
+12. Skybox with six distinct faces and celestial textures.
+13. GUI images with ImageRectOffset/Size, ScaleType, SliceCenter, TileSize, and transparency.
+14. The same imported asset rendered in the main world and in ViewportFrame.
+15. Asset missing, inaccessible, deleted, malformed, unsupported-format, oversized, and cache-retry cases.
+16. Texture changes at runtime, cloning, destruction, serialization, and re-import.
+17. Desktop and mobile rendering checks at multiple resolutions and DPI scales.
+
+A texture feature is **Implemented** only when its property semantics, asset resolution/failure behavior, rendering output, runtime mutation, and relevant import/serialization behavior are tested. Keep partial or unverified support labelled honestly.
+
+### K. API/version verification requirement
+
+Roblox APIs and asset formats change. Before implementing any class or property, verify its exact name, type, enum values, availability, deprecation status, and class applicability against a pinned Roblox API dump and relevant official format documentation. Maintain a versioned property table. In particular, verify legacy property spellings/casing (for example `TextureID` versus `TextureId`) instead of normalizing names based on guesswork. Record behavior differences across API versions. This section is the compatibility target; it must not be treated as proof that every listed property exists on every class or in every Roblox release.
+
 ## 15.5 Rendering, lighting, audio, and effects
 
 Track:

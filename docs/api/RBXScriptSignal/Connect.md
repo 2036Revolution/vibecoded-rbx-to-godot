@@ -28,3 +28,36 @@ Wrap Godot Signal connections in a Roblox-compatible RBXScriptSignal/RBXScriptCo
 **Status:** Planned until event argument, yield, disconnection, destruction and re-entrancy tests pass.
 
 [Roblox Creator Hub — RBXScriptSignal](https://create.roblox.com/docs/reference/engine/datatypes/RBXScriptSignal)
+
+## Common Roblox event connection patterns
+
+```lua
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+Players.PlayerAdded:Connect(function(player)
+    print(player.Name, "joined")
+end)
+
+RunService.Heartbeat:Connect(function(deltaTime)
+    -- Per-frame server/client work for this execution context.
+end)
+
+part.Touched:Connect(function(otherPart)
+    print("Touched:", otherPart.Name)
+end)
+
+button.MouseButton1Click:Connect(function()
+    print("Mouse click")
+end)
+
+remote.OnServerEvent:Connect(function(player, ...)
+    -- The Player is supplied by Roblox as the authenticated sender.
+end)
+
+remote.OnClientEvent:Connect(function(...)
+    -- Client-side event handler.
+end)
+```
+
+**Important naming distinction:** A BasePart event is named `Touched`, not `OnTouched`. `OnServerEvent` and `OnClientEvent` are RemoteEvent signals. Names beginning with `On` are not universally signals: for example, `RemoteFunction.OnServerInvoke` is a callback property assigned with a function, not connected with `:Connect()`.

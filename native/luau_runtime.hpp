@@ -4,20 +4,22 @@
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/string.hpp>
 
-namespace godot {
+struct lua_State;
 
+namespace godot {
 class LuauRuntime : public RefCounted {
     GDCLASS(LuauRuntime, RefCounted)
-
 protected:
     static void _bind_methods();
-
+private:
+    lua_State *state = nullptr;
+    bool initialize_state();
 public:
     LuauRuntime() = default;
-    ~LuauRuntime() = default;
-
+    ~LuauRuntime();
     Dictionary execute(const String &source, const String &chunk_name = "=(Godot)");
+    void reset();
+    bool is_initialized() const;
     String get_runtime_name() const;
 };
-
 } // namespace godot

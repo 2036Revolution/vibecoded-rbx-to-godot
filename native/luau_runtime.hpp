@@ -7,6 +7,7 @@
 struct lua_State;
 
 namespace godot {
+class Object;
 class LuauRuntime : public RefCounted {
     GDCLASS(LuauRuntime, RefCounted)
 protected:
@@ -15,7 +16,10 @@ private:
     lua_State *state = nullptr;
     lua_State *script_state = nullptr;
     int script_thread_ref = 0;
+    uint64_t data_model_id = 0;
+    uint64_t script_instance_id = 0;
     bool initialize_state();
+    void install_host_globals();
 public:
     LuauRuntime() = default;
     ~LuauRuntime();
@@ -23,5 +27,7 @@ public:
     void reset();
     bool is_initialized() const;
     String get_runtime_name() const;
+    void set_data_model(Object *value);
+    void set_script_instance(Object *value);
 };
 } // namespace godot

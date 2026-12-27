@@ -458,3 +458,106 @@
 
 [Official reference](https://create.roblox.com/docs/reference/engine/datatypes/SharedTable)
 
+## TweenInfo
+
+- `constructor TweenInfo.new`
+- `property TweenInfo.EasingDirection`
+- `property TweenInfo.Time`
+- `property TweenInfo.DelayTime`
+- `property TweenInfo.RepeatCount`
+- `property TweenInfo.EasingStyle`
+- `property TweenInfo.Reverses`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/TweenInfo)
+
+## UDim
+
+- `constructor UDim.new`
+- `property UDim.Scale`
+- `property UDim.Offset`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/UDim)
+
+## UDim2
+
+- `constructor UDim2.new`
+- `constructor UDim2.new`
+- `constructor UDim2.new`
+- `constructor UDim2.fromScale`
+- `constructor UDim2.fromOffset`
+- `property UDim2.X`
+- `property UDim2.Y`
+- `property UDim2.Width`
+- `property UDim2.Height`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/UDim2)
+
+## User
+
+- `constructor User.fromId`
+- `constructor User.fromString`
+- `property User.Id`
+- `property User.DomainType`
+- `property User.DomainId`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/User)
+
+## ValueCurveKey
+
+- `constructor ValueCurveKey.new`
+- `property ValueCurveKey.Interpolation`
+- `property ValueCurveKey.Time`
+- `property ValueCurveKey.Value`
+- `property ValueCurveKey.RightTangent`
+- `property ValueCurveKey.LeftTangent`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/ValueCurveKey)
+
+## Vector2
+
+- `constructor Vector2.new`
+- `method Vector2.max`
+- `method Vector2.min`
+- `property Vector2.X`
+- `property Vector2.Y`
+- `property Vector2.Magnitude`
+- `property Vector2.Unit`
+- `property Vector2.x`
+- `property Vector2.y`
+- `property Vector2.magnitude`
+- `property Vector2.unit`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Vector2)
+
+## Vector2int16
+
+- `constructor Vector2int16.new`
+- `property Vector2int16.X`
+- `property Vector2int16.Y`
+- `property Vector2int16.x`
+- `property Vector2int16.y`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Vector2int16)
+
+## Vector3
+
+- `constructor Vector3.new`
+- `constructor Vector3.FromNormalId`
+- `constructor Vector3.FromAxis`
+- `constructor Vector3.fromNormalId`
+- `constructor Vector3.fromAxis`
+- `method Vector3.max`
+- `method Vector3.min`
+- `property Vector3.X`
+- `property Vector3.Y`
+- `property Vector3.Z`
+- `property Vector3.Magnitude`
+- `property Vector3.Unit`
+- `property Vector3.x`
+- `property Vector3.y`
+- `property Vector3.z`
+- `property Vector3.magnitude`
+- `property Vector3.unit`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Vector3)
+

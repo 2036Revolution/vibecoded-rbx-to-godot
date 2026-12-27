@@ -303,3 +303,82 @@
 
 [Official reference](https://create.roblox.com/docs/reference/engine/datatypes/OverlapParams)
 
+## Path2DControlPoint
+
+- `constructor Path2DControlPoint.new`
+- `constructor Path2DControlPoint.new`
+- `constructor Path2DControlPoint.new`
+- `property Path2DControlPoint.Position`
+- `property Path2DControlPoint.LeftTangent`
+- `property Path2DControlPoint.RightTangent`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Path2DControlPoint)
+
+## PathWaypoint
+
+- `constructor PathWaypoint.new`
+- `property PathWaypoint.Action`
+- `property PathWaypoint.Position`
+- `property PathWaypoint.Label`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/PathWaypoint)
+
+## PhysicalProperties
+
+- `constructor PhysicalProperties.new`
+- `constructor PhysicalProperties.new`
+- `constructor PhysicalProperties.new`
+- `constructor PhysicalProperties.new`
+- `property PhysicalProperties.AcousticAbsorption`
+- `property PhysicalProperties.Density`
+- `property PhysicalProperties.Friction`
+- `property PhysicalProperties.Elasticity`
+- `property PhysicalProperties.FrictionWeight`
+- `property PhysicalProperties.ElasticityWeight`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/PhysicalProperties)
+
+## RBXScriptConnection
+
+- `property RBXScriptConnection.Connected`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/RBXScriptConnection)
+
+## RBXScriptSignal
+
+- No members listed.
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/RBXScriptSignal)
+
+## Random
+
+- `constructor Random.new`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Random)
+
+## Ray
+
+- `constructor Ray.new`
+- `property Ray.Unit`
+- `property Ray.Origin`
+- `property Ray.Direction`
+- `property Ray.unit`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Ray)
+
+## RaycastParams
+
+- `constructor RaycastParams.new`
+- `property RaycastParams.ExcludeInstances`
+- `property RaycastParams.IncludeInstances`
+- `property RaycastParams.IgnoreWater`
+- `property RaycastParams.CollisionGroup`
+- `property RaycastParams.RespectCanCollide`
+- `property RaycastParams.BruteForceAllSlow`
+- `property RaycastParams.Margin`
+- `property RaycastParams.SizeGradient`
+- `property RaycastParams.FilterDescendantsInstances`
+- `property RaycastParams.FilterType`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/RaycastParams)
+

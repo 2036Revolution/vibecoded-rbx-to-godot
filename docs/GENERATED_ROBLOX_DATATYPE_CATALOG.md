@@ -223,3 +223,83 @@
 
 [Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Faces)
 
+## FloatCurveKey
+
+- `constructor FloatCurveKey.new`
+- `property FloatCurveKey.Interpolation`
+- `property FloatCurveKey.Time`
+- `property FloatCurveKey.Value`
+- `property FloatCurveKey.RightTangent`
+- `property FloatCurveKey.LeftTangent`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/FloatCurveKey)
+
+## Font
+
+- `constructor Font.new`
+- `constructor Font.fromEnum`
+- `constructor Font.fromName`
+- `constructor Font.fromId`
+- `property Font.Family`
+- `property Font.Weight`
+- `property Font.Style`
+- `property Font.Bold`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Font)
+
+## Instance
+
+- `constructor Instance.new`
+- `constructor Instance.fromExisting`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Instance)
+
+## InstanceHandle
+
+- `constructor InstanceHandle.new`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/InstanceHandle)
+
+## NumberRange
+
+- `constructor NumberRange.new`
+- `constructor NumberRange.new`
+- `property NumberRange.Min`
+- `property NumberRange.Max`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/NumberRange)
+
+## NumberSequence
+
+- `constructor NumberSequence.new`
+- `constructor NumberSequence.new`
+- `constructor NumberSequence.new`
+- `property NumberSequence.Keypoints`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/NumberSequence)
+
+## NumberSequenceKeypoint
+
+- `constructor NumberSequenceKeypoint.new`
+- `constructor NumberSequenceKeypoint.new`
+- `property NumberSequenceKeypoint.Envelope`
+- `property NumberSequenceKeypoint.Time`
+- `property NumberSequenceKeypoint.Value`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/NumberSequenceKeypoint)
+
+## OverlapParams
+
+- `constructor OverlapParams.new`
+- `property OverlapParams.ExcludeInstances`
+- `property OverlapParams.IncludeInstances`
+- `property OverlapParams.MaxParts`
+- `property OverlapParams.CollisionGroup`
+- `property OverlapParams.Tolerance`
+- `property OverlapParams.RespectCanCollide`
+- `property OverlapParams.BruteForceAllSlow`
+- `property OverlapParams.FilterDescendantsInstances`
+- `property OverlapParams.FilterType`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/OverlapParams)
+

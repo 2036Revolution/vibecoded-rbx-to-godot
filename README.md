@@ -89,6 +89,8 @@ For the language/API compatibility target and implementation status, see the [Ro
 
 The target is to support publicly accessible Roblox assets without requiring the user to provide a personal Roblox API key. Availability depends on Roblox's current asset-delivery behavior and the asset's permissions. Private, restricted, moderated, or otherwise inaccessible assets will not be bypassed. The project must not ask users to commit API keys, cookies, or other credentials.
 
+Downloaded Roblox assets should be cached temporarily on each player's own device (native OS cache or browser origin storage), not permanently copied into the project or a central asset bucket. Clients should have a Clear Asset Cache control; clearing it removes cached copies, not source asset IDs or imported models. Browser storage may be evicted by the browser at any time. Direct retrieval remains subject to Roblox delivery permissions, authentication requirements, and browser CORS restrictions.
+
 ## Platform plan
 
 - First development and testing target: **macOS**.

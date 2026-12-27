@@ -576,3 +576,34 @@
 ## Coverage
 
 All 49 datatype reference pages in the Creator Docs source directory are included.
+
+## Godot-side datatype mapping targets
+
+| Roblox datatype | Godot backend target | Compatibility requirement |
+|---|---|---|
+| CFrame | Transform3D + Basis/Quaternion adapter | Roblox coordinate conventions, multiplication order, interpolation and constructors. |
+| Vector2, Vector3 | Godot Vector2/Vector3 where precision/semantics match | Preserve Roblox constructors, methods, operators and Luau type identity. |
+| Vector2int16, Vector3int16 | Custom fixed-width integer structs | Preserve integer width and overflow behavior. |
+| Color3 | Godot Color | Preserve Roblox channel ranges, constructors and interpolation. |
+| BrickColor | Color plus Roblox palette/name registry | Preserve named palette values and lookup behavior. |
+| UDim, UDim2 | Custom value structs | Preserve Scale/Offset fields and arithmetic. |
+| NumberRange | Custom value struct | Preserve Min/Max semantics. |
+| NumberSequence, NumberSequenceKeypoint | Custom curve/keypoint structs | Preserve interpolation and envelope behavior. |
+| ColorSequence, ColorSequenceKeypoint | Custom color curve/keypoint structs | Preserve keypoint ordering and interpolation. |
+| Ray | Godot Ray3D/math adapter | Preserve origin/direction semantics. |
+| RaycastParams, RaycastResult | Physics query/result adapters | Map filtering, collision groups, ignore lists and result identity. |
+| OverlapParams | Physics shape-query adapter | Preserve filters, collision groups and max-parts behavior. |
+| PhysicalProperties | PhysicsMaterial + custom density/friction/restitution adapter | Godot physics materials alone do not represent every Roblox property. |
+| TweenInfo | Tween adapter | Preserve duration, easing style/direction, repeat, reverses and delay. |
+| DateTime | Time/Unix timestamp adapter | Preserve UTC, local-time conversion and millisecond precision. |
+| Random | Dedicated deterministic PRNG wrapper | Do not share Godot global random state. |
+| RBXScriptSignal | Godot Signal behind Roblox wrapper | Preserve Connect/Once/Wait and callback scheduling. |
+| RBXScriptConnection | Custom connection wrapper | Preserve Connected and Disconnect lifecycle. |
+| Enum, EnumItem, Enums | Generated enum registry/value wrappers | Preserve names, values, identity and tostring behavior. |
+| Font | Godot Font/FontFile adapter | Map Roblox font family, weight, style and fallback behavior. |
+| Axes, Faces | Custom bitmask/value structs | Preserve enum flag combinations. |
+| Region3, Region3int16, Rect | AABB/Rect2 adapters | Preserve Roblox bounds and coordinate semantics. |
+| PathWaypoint | Navigation waypoint struct | Preserve position/action/label data. |
+| Random and all remaining value types | Dedicated wrapper or documented unsupported status | Never silently substitute an approximate Godot type. |
+
+All datatype methods listed above must be tested independently; using a Godot value type internally does not automatically satisfy Roblox API behavior.

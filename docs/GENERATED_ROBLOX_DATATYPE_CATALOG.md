@@ -147,3 +147,79 @@
 
 [Official reference](https://create.roblox.com/docs/reference/engine/datatypes/ColorSequence)
 
+## ColorSequenceKeypoint
+
+- `constructor ColorSequenceKeypoint.new`
+- `property ColorSequenceKeypoint.Time`
+- `property ColorSequenceKeypoint.Value`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/ColorSequenceKeypoint)
+
+## Content
+
+- `constructor Content.fromUri`
+- `constructor Content.fromAssetId`
+- `constructor Content.fromObject`
+- `property Content.SourceType`
+- `property Content.Uri`
+- `property Content.Object`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Content)
+
+## DateTime
+
+- `constructor DateTime.now`
+- `constructor DateTime.fromUnixTimestamp`
+- `constructor DateTime.fromUnixTimestampMillis`
+- `constructor DateTime.fromUniversalTime`
+- `constructor DateTime.fromLocalTime`
+- `constructor DateTime.fromIsoDate`
+- `property DateTime.UnixTimestamp`
+- `property DateTime.UnixTimestampMillis`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/DateTime)
+
+## DockWidgetPluginGuiInfo
+
+- `constructor DockWidgetPluginGuiInfo.new`
+- `property DockWidgetPluginGuiInfo.InitialEnabled`
+- `property DockWidgetPluginGuiInfo.InitialEnabledShouldOverrideRestore`
+- `property DockWidgetPluginGuiInfo.FloatingXSize`
+- `property DockWidgetPluginGuiInfo.FloatingYSize`
+- `property DockWidgetPluginGuiInfo.MinWidth`
+- `property DockWidgetPluginGuiInfo.MinHeight`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/DockWidgetPluginGuiInfo)
+
+## Enum
+
+- No members listed.
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Enum)
+
+## EnumItem
+
+- `property EnumItem.Name`
+- `property EnumItem.Value`
+- `property EnumItem.EnumType`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/EnumItem)
+
+## Enums
+
+- No members listed.
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Enums)
+
+## Faces
+
+- `constructor Faces.new`
+- `property Faces.Top`
+- `property Faces.Bottom`
+- `property Faces.Left`
+- `property Faces.Right`
+- `property Faces.Back`
+- `property Faces.Front`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Faces)
+

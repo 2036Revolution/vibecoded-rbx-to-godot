@@ -130,3 +130,14 @@ The browser preview in `web-preview/` supports `.rbxm` and `.rbxmx` model inspec
 The compatibility target is researched against the official [Roblox Engine API Reference](https://create.roblox.com/docs/reference/engine), including its linked class, datatype, enum, global, and library pages. The [Engine API documentation index](https://create.roblox.com/docs/reference/engine/llms.txt) helps navigate the full reference hierarchy. Other primary sources include [Roblox Creator Hub](https://create.roblox.com/docs/), [Roblox](https://www.roblox.com/), [Luau documentation](https://luau.org/), and the [official Luau source repository](https://github.com/luau-lang/luau). The Luau source tree, its compiler/VM/analysis subsystems, build targets, tests, and the remaining Godot integration work are mapped in [the official Luau upstream source guide](docs/LUAU_UPSTREAM_SOURCE_MAP.md).
 
 These are research and compatibility references, not claims of affiliation or endorsement. Roblox and Luau are trademarks of Roblox Corporation. This is an independent project and is not affiliated with or endorsed by Roblox Corporation. See [third-party notices and research references](THIRD_PARTY_NOTICES.md) for attribution and dependency status.
+
+
+## Complete Roblox/Luau API documentation
+
+The documentation now includes generated inventories of the Roblox engine classes/members, Roblox datatypes, and Luau globals/standard libraries:
+- [Complete Roblox Engine API Catalogue](docs/GENERATED_ROBLOX_API_CATALOG.md)
+- [Roblox Datatype API Catalogue](docs/GENERATED_ROBLOX_DATATYPE_CATALOG.md)
+- [Luau Globals and Libraries](docs/GENERATED_LUAU_GLOBALS_AND_LIBRARIES.md)
+- [Detailed API examples](docs/api/README.md)
+
+These are API inventories and compatibility targets; each member still needs runtime implementation and conformance tests.

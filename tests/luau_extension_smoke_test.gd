@@ -32,6 +32,14 @@ func _initialize() -> void:
 		quit(1)
 		return
 
+	var isolated_runtime = ClassDB.instantiate("LuauRuntime")
+	var isolation_result: Dictionary = isolated_runtime.execute('print("isolated", shared_counter == nil)', "smoke_isolated_session")
+	if not isolation_result.get("ok", false) or not str(isolation_result.get("output", "")).contains("isolated\ttrue"):
+		push_error("Separate Luau runtime sessions shared script globals.")
+		quit(1)
+		return
+	isolated_runtime.reset()
+
 	var syntax_result: Dictionary = runtime.execute("local = broken", "smoke_syntax_error")
 	if syntax_result.get("ok", true):
 		push_error("Expected invalid Luau syntax to fail.")

@@ -4,8 +4,13 @@ This directory is a method-by-method reference for the Roblox API surface that t
 
 These pages describe **Roblox's documented behavior** and the **compatibility requirements for this project**. They do not claim that every API is already implemented. Check the project compatibility specification and automated tests before relying on an API.
 
+## Language and Godot mapping
+
+- [Luau Function → Godot Script Compatibility Reference](../LUAU_FUNCTION_TO_GODOT_MAPPING.md) — language functions, standard libraries, Roblox globals, Instance methods, signals, remotes and Godot backend mappings.
+
 ## Instance
 
+- [Instance.new()](Instance/New.md) — creates a Roblox-compatible Instance through the DataModel factory.
 - [Instance:Destroy()](Instance/Destroy.md) — permanently destroys an Instance and its descendants.
 - [Instance:Clone()](Instance/Clone.md) — creates a copy of an Instance hierarchy.
 - [Instance:FindFirstChild()](Instance/FindFirstChild.md) — searches direct children, optionally recursively.
@@ -20,6 +25,17 @@ The **Full guide** follows for readers who want the complete explanation, includ
 The pages do not use ADHD or advanced labels. Both sections are available to everyone.
 
 **Compatibility status:** Unless a page explicitly links to a passing implementation test, treat its Godot section as a target specification, not proof of implementation.
+
+## RemoteEvent
+
+- [RemoteEvent:FireServer()](RemoteEvent/FireServer.md) — client-to-server event.
+- [RemoteEvent:FireClient()](RemoteEvent/FireClient.md) — server-to-one-client event.
+- [RemoteEvent:FireAllClients()](RemoteEvent/FireAllClients.md) — server broadcast event.
+
+## RemoteFunction
+
+- [RemoteFunction:InvokeServer()](RemoteFunction/InvokeServer.md) — yielding client-to-server request/response.
+- [RemoteFunction:InvokeClient()](RemoteFunction/InvokeClient.md) — yielding server-to-client request/response.
 
 ## GuiButton
 

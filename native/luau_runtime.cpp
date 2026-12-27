@@ -17,13 +17,13 @@ int capture_print(lua_State *state) {
     if (active_output == nullptr) return 0;
     const int argument_count = lua_gettop(state);
     for (int index = 1; index <= argument_count; ++index) {
-        if (index > 1) active_output->append("\\t");
+        if (index > 1) active_output->append("\t");
         size_t length = 0;
         const char *value = luaL_tolstring(state, index, &length);
         if (value != nullptr) active_output->append(value, length);
         lua_pop(state, 1);
     }
-    active_output->append("\\n");
+    active_output->append("\n");
     return 0;
 }
 

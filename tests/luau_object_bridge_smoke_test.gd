@@ -10,7 +10,7 @@ func _initialize() -> void:
     var runtime = ClassDB.instantiate("LuauRuntime")
     var data_model = RobloxDataModel.new()
     runtime.set_data_model(data_model)
-    var result: Dictionary = runtime.execute('
+    var result: Dictionary = runtime.execute("""
 local workspace_service = game:GetService("Workspace")
 assert(workspace_service == workspace)
 local folder = Instance.new("Folder")
@@ -25,7 +25,7 @@ assert(part:IsA("BasePart"))
 assert(#folder:GetChildren() == 1)
 assert(folder:GetChildren()[1] == part)
 print("bridge", folder:GetFullName(), part.ClassName)
-', "smoke_object_bridge")
+""", "smoke_object_bridge")
     if not result.get("ok", false):
         push_error("Luau object bridge failed: " + str(result.get("error", "")))
         quit(1)

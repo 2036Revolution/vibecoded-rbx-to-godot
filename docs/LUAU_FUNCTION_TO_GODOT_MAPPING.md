@@ -271,3 +271,12 @@ Suggested record:
 | Date | Change |
 |---|---|
 | 2026-12-27 | Added Luau function inventory, Godot backend mappings, Roblox globals/Instance/signal/network mappings, API catalogue requirements and automated completeness process. |
+
+
+## Exhaustive API inventories
+
+Use the generated catalogues as the complete member lists for the pinned API snapshot:
+- [All Roblox classes and members](GENERATED_ROBLOX_API_CATALOG.md)
+- [All Roblox datatype constructors/methods/properties](GENERATED_ROBLOX_DATATYPE_CATALOG.md)
+- [All Luau globals and standard libraries](GENERATED_LUAU_GLOBALS_AND_LIBRARIES.md)
+- [API-specific examples and mappings](api/README.md)

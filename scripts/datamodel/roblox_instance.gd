@@ -211,9 +211,6 @@ func SetAttribute(attribute_name: String, value: Variant) -> void:
 func GetAttributes() -> Dictionary:
 	return get_attributes()
 
-func GetAttributeChangedSignal(attribute_name: String) -> Signal:
-	return attribute_changed
-
 func ClearAllChildren() -> void:
 	for child in _children.duplicate():
 		child.destroy()

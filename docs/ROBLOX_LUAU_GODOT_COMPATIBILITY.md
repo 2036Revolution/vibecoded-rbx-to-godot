@@ -1522,3 +1522,8 @@ The companion [Luau Function → Godot Script Compatibility Reference](LUAU_FUNC
 Use the companion reference together with this specification. It distinguishes language-runtime functions from Roblox engine APIs and Godot backend methods. Original Luau remains the execution language; Godot functions are implementation details behind compatibility adapters.
 
 The inventory is an audit baseline, not a guarantee that every function exists in every Luau version. The pinned Luau build and versioned Roblox API dump are authoritative. CI should detect missing or changed exported members and require a compatibility label, official source, and conformance test for every entry.
+
+
+## Exhaustive API member inventories
+
+The class/member, datatype, and Luau global/library inventories are maintained in [the generated Roblox Engine API Catalogue](GENERATED_ROBLOX_API_CATALOG.md), [the generated Roblox Datatype Catalogue](GENERATED_ROBLOX_DATATYPE_CATALOG.md), and [the generated Luau Globals and Libraries inventory](GENERATED_LUAU_GLOBALS_AND_LIBRARIES.md). These cover the full exported API snapshot, not only the common APIs described in this specification. See the [API reference index](api/README.md) for detailed examples.

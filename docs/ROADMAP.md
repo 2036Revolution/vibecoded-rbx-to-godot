@@ -13,7 +13,10 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 - [x] Pass the initial single-chunk smoke test (execution, print capture, syntax errors, runtime errors).
 - [ ] Pin and document the Luau version/commit used by the project.
 - [ ] Implement persistent VM/session ownership; do not create a fresh VM for every script execution.
-- [ ] Complete the Luau language feature and standard-library compatibility audit against the pinned upstream version.
+- [ ] Complete the Luau language feature and standard-library compatibility audit against the pinned upstream version; use [the function-to-Godot mapping](LUAU_FUNCTION_TO_GODOT_MAPPING.md) as the maintained inventory.
+- [ ] Generate an exact function inventory from the pinned Luau VM exports (globals and every library member); compare it automatically with the documentation and runtime registration manifest.
+- [ ] Generate a versioned Roblox API class/member inventory from the official API dump; document every selected method, property, event, enum and datatype member with its Godot adapter or explicit unsupported status.
+- [ ] Add conformance tests for every exposed callable API, including Instance.new, RemoteEvent FireServer/FireClient/FireAllClients and RemoteFunction InvokeServer/InvokeClient.
 - [ ] Test Luau syntax, expressions, functions, closures, tables, metatables, iteration, multiple returns, coroutines, and language-specific features.
 - [ ] Support the Luau standard libraries and built-ins, including math, string, table, coroutine, utf8, bit32, buffer, and vector where applicable.
 - [ ] Add type-checking/tooling integration and Roblox-compatible type definitions; distinguish static analysis from runtime behavior.

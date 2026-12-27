@@ -90,3 +90,9 @@ These tasks support the three phases but do not change their order:
 **Phase 1 is in progress, not complete.** The current native Luau integration is a single-chunk proof of concept. It does not yet provide persistent sessions or full Luau compatibility. Phase 2 has preliminary DataModel scaffolding, and the browser preview can inspect basic RBXM/RBXMX content, but those foundations do not mean Phase 2 is complete. Phase 3 has not begun as a full implementation phase.
 
 See [the detailed Luau and Roblox compatibility specification](ROBLOX_LUAU_GODOT_COMPATIBILITY.md) and [the native Luau integration decision](LUAU_INTEGRATION.md).
+
+
+- [ ] Audit the generated complete Roblox Engine API catalogue against runtime registrations; every script-accessible member must be implemented or explicitly marked unsupported/restricted.
+- [ ] Audit all Roblox datatype constructors, methods and properties.
+- [ ] Audit all Luau globals and standard-library functions against the pinned VM.
+- [ ] Add per-member conformance tests, including event connections and callbacks.

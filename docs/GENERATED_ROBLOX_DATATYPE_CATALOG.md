@@ -561,3 +561,18 @@
 
 [Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Vector3)
 
+## Vector3int16
+
+- `constructor Vector3int16.new`
+- `property Vector3int16.X`
+- `property Vector3int16.Y`
+- `property Vector3int16.Z`
+- `property Vector3int16.x`
+- `property Vector3int16.y`
+- `property Vector3int16.z`
+
+[Official reference](https://create.roblox.com/docs/reference/engine/datatypes/Vector3int16)
+
+## Coverage
+
+All 49 datatype reference pages in the Creator Docs source directory are included.

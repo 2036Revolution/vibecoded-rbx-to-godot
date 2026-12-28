@@ -76,6 +76,10 @@ See [the detailed native build guide](docs/LUAU_NATIVE_BUILD.md).
 
 For the language/API compatibility target and implementation status, see the [Roblox Luau → Godot compatibility specification](docs/ROBLOX_LUAU_GODOT_COMPATIBILITY.md). For the callable Luau function inventory and Godot-side implementation mappings, see the [Luau Function → Godot Script Compatibility Reference](docs/LUAU_FUNCTION_TO_GODOT_MAPPING.md). For method-by-method reference pages with Luau examples and Godot compatibility requirements, see the [Roblox API Reference Wiki](docs/api/README.md). For an optional, approximate AI-assisted Roblox Luau → GDScript conversion prompt, see [the conversion prompt](docs/prompts/ROBLOX_TO_GDSCRIPT_CONVERTER.md). For a small offline, line-by-line translator with color-coded results and a Godot 4.3 documentation-backed mapping policy, open the [Luau → GDScript Translator](https://2036revolution.github.io/vibecoded-rbx-to-godot/translator.html), see [its guide](web-preview/TRANSLATOR.md), and review the [Godot translator reference](docs/GODOT_TRANSLATOR_REFERENCE.md). The translator is separate from the runtime and does not change the project\u2019s primary goal of executing original Luau.
 
+## Convert unions to 3D files
+
+`scripts/convert_unions.gd` rebuilds each union in a `.rbxm` from its pieces and negatives and saves it as a `.glb`. It needs Godot 4.4 or newer. See [the union guide](docs/UNIONS.md).
+
 ## Planned compatibility layers
 
 1. **Roblox DataModel** — an engine-independent representation of Instances, properties, parent/child relationships, attributes, and references.

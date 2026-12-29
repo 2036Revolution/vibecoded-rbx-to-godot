@@ -24,8 +24,10 @@ func get_service(service_class_name: String) -> RobloxInstance:
 func create_instance(class_name_value: String, name_value: String = "") -> RobloxInstance:
 	var instance_name := name_value if not name_value.is_empty() else class_name_value
 	match class_name_value:
-		"Attachment", "Bone":
-			return RobloxAttachment.new(instance_name)
+		"Attachment":
+			return RobloxAttachment.new("Attachment", instance_name)
+		"Bone":
+			return RobloxAttachment.new("Bone", instance_name)
 		"Weld", "WeldConstraint":
 			return RobloxWeld.new(class_name_value, instance_name)
 		_:

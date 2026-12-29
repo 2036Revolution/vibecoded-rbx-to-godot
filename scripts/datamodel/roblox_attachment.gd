@@ -25,6 +25,12 @@ func set_property(property_name: String, value: Variant) -> bool:
 			if not (value is Vector3): return false
 			_local_cframe.basis = Basis.from_euler(value, EULER_ORDER_ZXY).orthonormalized()
 			return true
+		"Rotation":
+			if not (value is Vector3): return false
+			_local_cframe.basis = Basis.from_euler(value, EULER_ORDER_ZYX).orthonormalized()
+			return true
+		"WorldRotation":
+			return false
 		"Axis":
 			if not (value is Vector3) or value.is_zero_approx(): return false
 			var secondary: Vector3 = get_property("SecondaryAxis")
@@ -78,11 +84,13 @@ func get_property(property_name: String, default_value: Variant = null) -> Varia
 		"CFrame": return _local_cframe
 		"Position": return _local_cframe.origin
 		"Orientation": return _local_cframe.basis.get_euler(EULER_ORDER_ZXY)
+		"Rotation": return _local_cframe.basis.get_euler(EULER_ORDER_ZYX)
 		"Axis": return _local_cframe.basis.x.normalized()
 		"SecondaryAxis": return _local_cframe.basis.y.normalized()
 		"WorldCFrame": return get_world_cframe()
 		"WorldPosition": return get_world_cframe().origin
 		"WorldOrientation": return get_world_cframe().basis.get_euler(EULER_ORDER_ZXY)
+		"WorldRotation": return get_world_cframe().basis.get_euler(EULER_ORDER_ZYX)
 		"WorldAxis": return get_world_cframe().basis.x.normalized()
 		"WorldSecondaryAxis": return get_world_cframe().basis.y.normalized()
 		"Visible": return _visible
@@ -97,9 +105,10 @@ func get_world_cframe() -> Transform3D:
 func set_world_cframe(world_frame: Transform3D) -> bool:
 	var parent_instance := get_parent_instance()
 	if parent_instance == null:
-		_local_cframe = world_frame
+		_local_cframe = Transform3D(world_frame.basis.orthonormalized(), world_frame.origin)
 	else:
-		_local_cframe = _get_parent_world_cframe(parent_instance).affine_inverse() * world_frame
+		var local_frame := _get_parent_world_cframe(parent_instance).affine_inverse() * world_frame
+		_local_cframe = Transform3D(local_frame.basis.orthonormalized(), local_frame.origin)
 	return true
 
 func _get_parent_world_cframe(parent_instance: RobloxInstance) -> Transform3D:

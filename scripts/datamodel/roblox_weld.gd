@@ -30,6 +30,10 @@ func get_property(property_name: String, default_value: Variant = null) -> Varia
 	match property_name:
 		"Enabled": return _enabled
 		"Active": return false
+		"C0", "C1":
+			if roblox_class_name == "Weld":
+				return super.get_property(property_name, Transform3D.IDENTITY)
+			return default_value
 		_: return super.get_property(property_name, default_value)
 
 func is_ready_for_physics() -> bool:

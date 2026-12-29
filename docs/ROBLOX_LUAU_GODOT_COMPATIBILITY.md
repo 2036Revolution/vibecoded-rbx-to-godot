@@ -812,6 +812,42 @@ Prioritize:
 - Model pivot behavior, PrimaryPart, GetPivot, PivotTo, ScaleTo, GetScale, bounding boxes, and descendant handling.
 - Attachments and world/local transforms.
 - Welds, WeldConstraints, Motor6D, hinges, springs, ropes, align constraints, and other common constraints.
+
+### Weld and WeldConstraint compatibility requirements
+
+Treat these as two distinct Roblox Instance classes with different setup and offset semantics. Neither is implemented merely by parenting one part under another or copying transforms every frame.
+
+**Weld (legacy JointInstance)**
+- Preserve its Roblox class identity, inherited Part0/Part1, C0/C1, Enabled, Active, and lifecycle behavior.
+- Maintain the joint relationship using the two part-local offsets. The target relationship is Part0.CFrame * C0 = Part1.CFrame * C1 (within physics-solver tolerance).
+- Changing either offset or connected part must update the joint without silently resetting the other offset.
+- Preserve imported legacy Weld instances and their offsets even when the current runtime cannot activate them.
+
+**WeldConstraint**
+- Preserve its separate class identity and Part0, Part1, Enabled, and read-only Active behavior.
+- Connect two BasePart instances at their existing relative position and orientation when the constraint becomes active; thereafter keep that relative transform fixed while allowing the connected assembly to move and rotate as one rigid body.
+- Respect disabled/inactive state, missing endpoints, endpoint destruction/reparenting, and anchored-part rules. Do not weld two independently anchored assemblies into one active assembly.
+- Keep the constraint Instance in the DataModel even when its Godot physics representation is temporarily unavailable.
+
+**Assembly behavior shared by rigid welds**
+- Build a real rigid assembly/physics island, not a one-way “part B follows part A” transform script. Forces and impulses applied to any connected part must affect the shared assembly; expose consistent assembly root, mass, center of mass, and linear/angular velocity behavior.
+- An anchored member anchors the connected assembly according to Roblox behavior. Multiple independently anchored members must split/deactivate the relevant connection as Roblox does.
+- Preserve collision filtering and per-part identity; do not merge the parts into one visible mesh or discard their individual properties.
+- Keep Motor6D separate: it is an articulated/animated joint, not a rigid Weld substitute.
+
+**Godot backend guidance**
+- Use a solver-backed fixed 3D joint (for example, a correctly configured six-degree-of-freedom joint with all six axes locked) or an equivalent native assembly implementation. A PinJoint3D, scene-tree parenting, or per-frame transform copying is not sufficient.
+- The Roblox DataModel remains authoritative. Rebuild/synchronize backend constraints when endpoints, offsets, enabled state, ancestry, or destruction changes.
+- Document solver differences; do not claim bit-identical Roblox physics.
+
+**Required conformance tests**
+- Two parts welded while separated retain their original offset and orientation.
+- Moving/rotating either connected part moves the other as one rigid assembly.
+- Forces/impulses applied to either part affect the same assembly.
+- Weld C0/C1 edits and WeldConstraint.Enabled changes take effect correctly.
+- Missing/destroyed endpoints and disabled constraints become inactive safely.
+- Anchoring one member anchors the assembly; conflicting anchored members split/deactivate the connection.
+- Multiple welds form and break assemblies correctly without losing part identity or collision settings.
 - Collision groups and filtering.
 - Touched/TouchEnded and contact pair semantics.
 - RaycastParams, RaycastResult, OverlapParams, shapecasts, blockcasts, and spherecasts as supported by the target Roblox API version.

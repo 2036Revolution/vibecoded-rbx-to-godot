@@ -72,6 +72,12 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 
 **Phase 3 exit gate:** Common Roblox scripts can execute against the implemented systems with documented, tested compatibility and clearly reported gaps.
 
+## Full Roblox API coverage requirement
+
+The compatibility target is the complete version-pinned official Roblox Engine API inventory, not only the selected examples above. Track every class, inherited/direct property, method, event, callback, enum, datatype member, service and Luau/Roblox global with an explicit status and behavior-test evidence. The detailed requirements and implementation order are in [the Full Roblox API Implementation Program](ROBLOX_API_IMPLEMENTATION_PROGRAM.md); the work is tracked in [issue #7](https://github.com/2036Revolution/vibecoded-rbx-to-godot/issues/7).
+
+Immediate Phase 3 priorities include a Luau-visible RBXScriptSignal/RBXScriptConnection implementation; Players.PlayerAdded/PlayerRemoving; Player.CharacterAdded/CharacterRemoving and character lifecycle; DataStoreService persistence APIs (including GetAsync, SetAsync and UpdateAsync); and HttpService request APIs (including RequestAsync). These are not considered implemented until their runtime behavior and conformance tests pass. The current minimal DataModel signals are not substitutes for Roblox signals.
+
 ## Cross-cutting work (not a fourth implementation phase)
 
 These tasks support the three phases but do not change their order:

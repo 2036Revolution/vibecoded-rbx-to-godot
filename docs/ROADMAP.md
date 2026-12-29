@@ -85,6 +85,10 @@ These tasks support the three phases but do not change their order:
 - [ ] Validate macOS first, then add Windows/Linux support.
 - [ ] Keep third-party licenses, security boundaries, and asset permissions documented.
 
+## Dedicated Roblox systems coverage checklist
+
+Use the [Roblox Systems Compatibility Checklist](ROBLOX_SYSTEMS_COMPATIBILITY_CHECKLIST.md) as the detailed audit ledger for characters, avatars, animation, joints, tools, meshes, effects, audio, GUI, input, networking, services, scripting, asset import, and cross-platform behavior. Each item has an explicit status; mark it Implemented only after behavior tests pass. This checklist adds coverage detail without changing the three-phase implementation order.
+
 ## Current overall status
 
 **Phase 1 is in progress, not complete.** The current native Luau integration is a single-chunk proof of concept. It does not yet provide persistent sessions or full Luau compatibility. Phase 2 has preliminary DataModel scaffolding, and the browser preview can inspect basic RBXM/RBXMX content, but those foundations do not mean Phase 2 is complete. Phase 3 has not begun as a full implementation phase.

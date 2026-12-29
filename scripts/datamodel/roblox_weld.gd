@@ -15,7 +15,7 @@ func set_property(property_name: String, value: Variant) -> bool:
 			if value != null and not (value is RobloxInstance): return false
 			return super.set_property(property_name, value)
 		"C0", "C1":
-			if not (value is Transform3D): return false
+			if roblox_class_name != "Weld" or not (value is Transform3D): return false
 			return super.set_property(property_name, value)
 		"Enabled":
 			if typeof(value) != TYPE_BOOL: return false

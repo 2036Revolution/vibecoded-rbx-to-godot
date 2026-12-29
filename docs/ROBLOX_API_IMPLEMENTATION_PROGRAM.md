@@ -3,6 +3,14 @@
 > Status: implementation plan and audit contract. This document does not claim that listed APIs are already implemented.
 > Branch: `feature/full-roblox-api-compatibility`
 
+## Existing catalogue audit findings
+
+The repository's generated engine catalogue currently identifies API snapshot **Roblox production build 0.751.0.7511598 (2026-12-17)** and reports **983 classes, 9,294 direct class members, 4,433 properties, 3,674 methods/functions, 1,166 events, 21 callbacks and 682 enums**. This is the initial audit baseline, not a runtime coverage count.
+
+A cross-check against the current Creator Hub Player reference found that the generated `Player` class section does not list the documented `CharacterAdded`, `CharacterRemoving` or `CharacterAppearanceLoaded` events, even though the official reference documents all three. The catalogue-generation/audit pipeline must therefore be checked for omissions and cross-validated against Creator Hub documentation; a raw API dump count alone is not sufficient evidence of completeness.
+
+The current catalogue also lists `Players.PlayerAdded` and `PlayerRemoving`, the player lookup methods, `Player.Character`, `DataStoreService` factory/budget methods, `GlobalDataStore` Get/Set/Update/Remove/Increment methods, and `HttpService.RequestAsync`/GetAsync/PostAsync/JSON helpers. Their presence in the catalogue is reference coverage only: they are not implemented by the current runtime.
+
 ## Compatibility target
 
 The target is the complete, version-pinned Roblox Engine API surface represented by the official Roblox API dump, plus the Luau globals, standard libraries, and Roblox datatypes. This means classes, inherited and direct properties, methods, events, callbacks, enums, constructors, operators, and service behavior—not only a hand-picked list of popular methods.

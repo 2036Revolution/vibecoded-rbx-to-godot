@@ -6,8 +6,8 @@ class_name RobloxAttachment
 var _local_cframe: Transform3D = Transform3D.IDENTITY
 var _visible := false
 
-func _init(name_value: String = "Attachment") -> void:
-	super("Attachment", name_value)
+func _init(class_name_value: String = "Attachment", name_value: String = "Attachment") -> void:
+	super(class_name_value, name_value)
 
 func set_property(property_name: String, value: Variant) -> bool:
 	if is_destroyed():

@@ -40,7 +40,8 @@ The compatibility target is original Roblox Luau scripts running with minimal or
 - [ ] Preserve and implement texture-bearing DataModel properties and Instances: Decal, Texture, SpecialMesh/FileMesh, MeshPart texture references, SurfaceAppearance, and material/terrain identity.
 - [ ] Implement BasePart, Part, Model, Folder, Attachment, MeshPart, and other foundational world classes.
 - [ ] Implement transform, coordinate-system conversion, collision, raycasts, overlap queries, and physical properties.
-- [ ] Implement assemblies, joints, Weld/WeldConstraint, Motor6D, constraints, and related physics behavior.
+- [ ] Implement assemblies and solver-backed joints. Treat legacy Weld and WeldConstraint as separate classes: preserve Weld.Part0/Part1/C0/C1, and preserve the current relative transform for WeldConstraint endpoints. Build true rigid assemblies (not one-way transform following), including forces/impulses, assembly root/mass/center-of-mass/velocities, enabled/active state, endpoint lifecycle, and Roblox-style anchored assembly behavior. Keep Motor6D as a separate articulated/animated joint. See [Weld and WeldConstraint compatibility requirements](api/Weld/README.md).
+- [ ] Add Weld/WeldConstraint conformance tests for preserved offsets, orientation, motion in both directions, forces on either member, C0/C1 edits, Enabled toggles, endpoint destruction, multiple-weld assemblies, and anchored-member behavior.
 - [ ] Connect the DataModel to Godot's rendering and physics backend through adapters without replacing Roblox class identity.
 - [ ] Add tests for properties, parenting, lifecycle, transforms, collision, joints, constraints, and physics behavior.
 

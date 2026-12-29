@@ -10,6 +10,8 @@ Roblox has two commonly used rigid-weld classes:
 
 Both should make the connected parts behave as one rigid physical assembly. They are not the same as Motor6D, which supports articulated/animated movement.
 
+Weld endpoints and many other Roblox constraints depend on correctly implemented [Attachments](../Attachment/README.md). Attachment identity, local/world transforms, and lifecycle must be preserved; a constraint must not substitute a part origin for an attachment frame.
+
 ## Roblox examples
 
 ### Weld

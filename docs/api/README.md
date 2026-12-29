@@ -37,6 +37,10 @@ The pages do not use ADHD or advanced labels. Both sections are available to eve
 - [RemoteFunction:InvokeServer()](RemoteFunction/InvokeServer.md) — yielding client-to-server request/response.
 - [RemoteFunction:InvokeClient()](RemoteFunction/InvokeClient.md) — yielding server-to-client request/response.
 
+## Welds and rigid assemblies
+
+- [Weld and WeldConstraint](Weld/README.md) — distinct Roblox weld classes, offset behavior, rigid assemblies, Godot backend requirements, and conformance tests.
+
 ## GuiButton
 
 - [GuiButton.MouseButton1Click](GuiButton/MouseButton1Click.md) — mouse-only button click event, compared with Godot's Button.pressed signal.

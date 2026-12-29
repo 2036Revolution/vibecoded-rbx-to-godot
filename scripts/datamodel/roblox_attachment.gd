@@ -15,7 +15,7 @@ func set_property(property_name: String, value: Variant) -> bool:
 	match property_name:
 		"CFrame":
 			if not (value is Transform3D): return false
-			_local_cframe = value
+			_local_cframe = Transform3D(value.basis.orthonormalized(), value.origin)
 			return true
 		"Position":
 			if not (value is Vector3): return false

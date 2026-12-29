@@ -318,3 +318,42 @@ For each item, add:
 - Do not mark an entire category Implemented because a few representative classes work.
 - Keep class/member-level coverage and system-level integration tests separate.
 - Preserve the three-phase roadmap and report the actual status honestly.
+
+
+## Initial code audit — characters and animation
+
+**Audit scope:** inspected the current DataModel implementation, runtime scene scaffold, and available smoke tests on this branch. This is a source inspection, not a full build or runtime test.
+
+### Confirmed existing foundations
+
+- `RobloxInstance` supports generic instance names/classes, parent-child relationships, recursive lookup, ancestry checks, generic property and attribute dictionaries, basic signals, and destruction.
+- `RobloxDataModel` can lazily create a limited set of named service objects, including `Players`, `Workspace`, and `RunService`.
+- The DataModel smoke test verifies basic hierarchy, property/attribute storage, and service-object creation.
+
+### Character and avatar findings
+
+- **No character lifecycle implementation was found** in the inspected runtime files: no Player object behavior, `CharacterAdded` / `CharacterRemoving`, spawn/respawn, or character ownership.
+- `Players` is currently a generic service placeholder, not a functioning Roblox Players service.
+- The inspected class ancestry map has no `Humanoid`, `Animator`, `Accessory`, or character rig classes.
+- No R6/R15 rig construction, avatar description application, accessory attachment, or character appearance pipeline was found.
+
+### Animation findings
+
+- No `Animator`, `Animation`, `AnimationTrack`, `KeyframeSequence`, `Keyframe`, or `Pose` runtime implementation was found in the inspected files.
+- No animation asset loading, playback clock, blending, priority evaluation, marker events, or replication implementation was found.
+- Animation cannot be considered implemented or partial based on the current inspected evidence.
+
+### Joint and attachment prerequisites
+
+- The inspected class ancestry map does not include `Attachment`, `Weld`, `WeldConstraint`, `Motor6D`, or `Bone`.
+- Generic property storage is not equivalent to joint transforms, attachment world-space transforms, physical constraints, or animated rig evaluation.
+
+### Next implementation dependencies
+
+1. Complete the Phase 2 Instance class/property model and transform types needed by character rigs.
+2. Implement and test Attachment, Weld/WeldConstraint, and Motor6D behavior.
+3. Add a character rig foundation (R6 first, then R15) and Humanoid state/movement behavior.
+4. Add animation asset/data loading, Animator/AnimationTrack playback, keyframe/pose evaluation, blending, and marker signals.
+5. Add character and animation integration fixtures before changing checklist items to Implemented.
+
+**Status decision:** All detailed character and animation checklist items remain Unverified. The inspected files establish only generic DataModel scaffolding; they do not establish Roblox character or animation behavior. This audit does not change the three-phase implementation order.

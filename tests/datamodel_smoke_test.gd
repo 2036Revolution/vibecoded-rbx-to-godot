@@ -61,12 +61,17 @@ func _initialize() -> void:
 	assert(not weld.get_property("Active"))
 	assert(not weld.set_property("Active", true))
 
+	var bone := data_model.create_instance("Bone", "RigBone") as RobloxAttachment
+	assert(bone != null and bone.roblox_class_name == "Bone" and bone.is_a("Attachment"))
 	var weld_constraint := data_model.create_instance("WeldConstraint", "FixedJoint") as RobloxWeld
 	assert(weld_constraint != null and weld_constraint.is_a("Constraint"))
 	assert(weld_constraint.set_property("Part0", moving_part))
 	assert(weld_constraint.set_property("Part1", part))
 	assert(weld_constraint.get_property("Enabled") == true)
 	assert(not weld_constraint.get_property("Active"))
+	assert(not weld_constraint.set_property("C0", Transform3D.IDENTITY))
+	assert(weld_constraint.set_property("Enabled", false))
+	assert(not weld_constraint.is_ready_for_physics())
 
 	print("DataModel smoke test passed.")
 	quit()
